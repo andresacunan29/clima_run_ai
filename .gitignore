@@ -1,0 +1,19 @@
+# Raw data, personal records, and weather caches must stay out of Git.
+data/
+*.json.gz
+*.part
+explore_data*.ipynb
+
+# Local Python files and environments.
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+
+# Credentials and connection settings.
+.env
+.env.*
+!.env.example
+*service-account*.json
+*credentials*.json

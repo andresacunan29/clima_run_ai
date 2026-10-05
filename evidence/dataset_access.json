@@ -1,0 +1,70 @@
+{
+  "recorded_at_utc": "2026-10-05T21:46:58.195471+00:00",
+  "python_version": "3.14.6",
+  "installed_package_versions": {
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.0",
+    "jupyterlab": "4.5.9",
+    "ipykernel": "6.31.0"
+  },
+  "source_files": {
+    "endomondoHR.json.gz": {
+      "source_url": "https://mcauleylab.ucsd.edu/public_datasets/gdrive/fitrec/endomondoHR.json.gz",
+      "source_page": "https://cseweb.ucsd.edu/~jmcauley/datasets/fitrec.html",
+      "dataset_variant": "FitRec raw files; no numbered release on source page",
+      "local_path": "data/endomondoHR.json.gz",
+      "size_bytes": 1995378519,
+      "sha256": "31a49f8ec2fa5d038983e7b3bfe35f5f7eabee581180c803023f011f046681b9",
+      "retrieved_at_utc": "2026-10-05T21:40:59.459520+00:00",
+      "inspected_at_utc": "2026-10-05T21:41:00.541854+00:00",
+      "status": "downloaded by this notebook",
+      "terms": "Academic use only; no redistribution; no commercial use"
+    },
+    "endomondoMeta.json.gz": {
+      "source_url": "https://mcauleylab.ucsd.edu/public_datasets/gdrive/fitrec/endomondoMeta.json.gz",
+      "source_page": "https://cseweb.ucsd.edu/~jmcauley/datasets/fitrec.html",
+      "dataset_variant": "FitRec raw files; no numbered release on source page",
+      "local_path": "data/endomondoMeta.json.gz",
+      "size_bytes": 1088266461,
+      "sha256": "fb6956c506aa068f2f7d2a64478a286b5d663e45052caca1020988cffc475b6f",
+      "retrieved_at_utc": "2026-10-05T21:42:15.878288+00:00",
+      "inspected_at_utc": "2026-10-05T21:42:16.479771+00:00",
+      "status": "downloaded by this notebook",
+      "terms": "Academic use only; no redistribution; no commercial use"
+    }
+  },
+  "published_full_count": {
+    "workouts": 253020,
+    "users": 1104,
+    "basis": "official FitRec page"
+  },
+  "sample_selection": "First running user encountered, then first 30 runs for that user in file order",
+  "sample_runs": 30,
+  "sample_runners": 1,
+  "sample_hr_readings": 15000,
+  "workout_lines_scanned": 63,
+  "workout_parse_errors_in_scanned_portion": 0,
+  "sample_field_names": [
+    "altitude",
+    "gender",
+    "heart_rate",
+    "id",
+    "latitude",
+    "longitude",
+    "speed",
+    "sport",
+    "timestamp",
+    "url",
+    "userId"
+  ],
+  "timing_gap_flag_seconds": 60,
+  "sample_runs_needing_timing_review": 12,
+  "sample_runs_without_timing_flags": 18,
+  "sample_duplicate_id_pairs": 0,
+  "weather_status": "retrieved for one workout",
+  "weather_field_keys_for_one_workout": [
+    "type"
+  ],
+  "limitations": "Small convenience sample; no final eligibility rules, full quality audit, or model evaluation yet"
+}
