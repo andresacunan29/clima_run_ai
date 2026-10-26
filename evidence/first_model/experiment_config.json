@@ -1,0 +1,104 @@
+{
+  "created_at_utc": "2026-10-24T22:36:38.440886+00:00",
+  "runtime": {
+    "python": "3.14.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "packages": {
+      "numpy": "2.4.6",
+      "pandas": "3.0.3",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.18.0",
+      "matplotlib": "3.11.0",
+      "joblib": "1.5.3",
+      "threadpoolctl": "3.5.0"
+    }
+  },
+  "dataset": {
+    "feature_file_sha256": "13e334165b345bd28f857b87c3dcae1683c2f87591641e2fc78dafa8e7e27975",
+    "selected_rows_sha256": "55a4d258f9f6f65e6f9e36a78e9ff092a2420d3d11b5e93a80e9c078d33f3cb6",
+    "private_history_sha256": "fb5c005073a6fcab1ac48545bd68742d24e4a65ef4a1c6a66df3932e7df9d46f",
+    "selection": "first running user, 136 records, 14 automatic passes",
+    "train_runs": 10,
+    "validation_runs": 4,
+    "final_test_runs": 0
+  },
+  "preparation": {
+    "source_rows": 136,
+    "automatic_passes": 14,
+    "duplicate_rows_flagged": 0,
+    "invalid_rows_flagged": 0,
+    "extra_rows_removed": 0,
+    "rows_used": 14,
+    "values_imputed": 0,
+    "manual_approvals": 0
+  },
+  "features": [
+    "pace_min_mile",
+    "duration_minutes"
+  ],
+  "target": "drift_bpm",
+  "seed": 42,
+  "randomness": "no random split; both selected solvers are deterministic",
+  "training_budget": "one fit per configuration, no search",
+  "initial": {
+    "model": "LinearRegression",
+    "fit_intercept": true,
+    "scaler": "StandardScaler fitted on training only"
+  },
+  "revised": {
+    "model": "Ridge",
+    "alpha": 1.0,
+    "solver": "svd",
+    "fit_intercept": true,
+    "scaler": "same StandardScaler",
+    "reason": "try coefficient shrinkage after linear regression lost to the baseline"
+  },
+  "notebook_code_sha256": "99f2c9ffc73f17d70b424d3aaa993a820e6d6d1cef8ffcb054ec40cee7565206",
+  "results": [
+    {
+      "configuration": "training_mean",
+      "change": "comparison baseline",
+      "mae_bpm": 2.537963727519845,
+      "rmse_bpm": 2.7411415414788824,
+      "validation_runs": 4,
+      "fit_ms": 62.71170801483095,
+      "predict_p95_ms": 0.012083083856850863,
+      "requests_under_5s": 100,
+      "invalid_outputs_in_100": 0,
+      "external_api_calls": 0
+    },
+    {
+      "configuration": "linear_regression",
+      "change": "initial candidate",
+      "mae_bpm": 3.4981520196288036,
+      "rmse_bpm": 3.7652989008488587,
+      "validation_runs": 4,
+      "fit_ms": 1.7601249855943024,
+      "predict_p95_ms": 0.35276043345220387,
+      "requests_under_5s": 100,
+      "invalid_outputs_in_100": 0,
+      "external_api_calls": 0
+    },
+    {
+      "configuration": "ridge_alpha_1",
+      "change": "add L2 regularization, alpha=1",
+      "mae_bpm": 3.3156892543573244,
+      "rmse_bpm": 3.557958815309475,
+      "validation_runs": 4,
+      "fit_ms": 1.5632089925929904,
+      "predict_p95_ms": 0.4126389772864058,
+      "requests_under_5s": 100,
+      "invalid_outputs_in_100": 0,
+      "external_api_calls": 0
+    }
+  ],
+  "limitations": [
+    "14 provisional labels, no manual approvals",
+    "4 development cases",
+    "no weather features yet",
+    "actual pace and duration used as planning proxies",
+    "no untouched final test",
+    "model latency only, not full app"
+  ]
+}

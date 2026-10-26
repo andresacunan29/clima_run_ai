@@ -1,0 +1,4 @@
+configuration,change,mae_bpm,rmse_bpm,validation_runs,fit_ms,predict_p95_ms,requests_under_5s,invalid_outputs_in_100,external_api_calls
+training_mean,comparison baseline,2.537963727519845,2.7411415414788824,4,62.71170801483095,0.012083083856850863,100,0,0
+linear_regression,initial candidate,3.4981520196288036,3.7652989008488587,4,1.7601249855943024,0.35276043345220387,100,0,0
+ridge_alpha_1,"add L2 regularization, alpha=1",3.3156892543573244,3.557958815309475,4,1.5632089925929904,0.4126389772864058,100,0,0
