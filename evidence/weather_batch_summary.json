@@ -1,0 +1,9 @@
+{
+  "recorded_at_utc": "2026-11-03T03:51:44.985634+00:00",
+  "candidate_count": 14,
+  "status_counts": {
+    "matched": 14
+  },
+  "attribution": "Weather data by Open-Meteo, CC BY 4.0; joined and time weighted",
+  "limitations": "historical area estimates, not forecasts or on-run weather measurements"
+}

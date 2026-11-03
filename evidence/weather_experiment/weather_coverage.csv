@@ -1,0 +1,3 @@
+feature,training_min,training_max,validation_runs_outside_range
+temperature_c,6.761189516129032,33.185562499999996,3
+humidity_percent,42.5240625,98.76803243704651,0

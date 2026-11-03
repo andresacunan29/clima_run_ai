@@ -1,0 +1,9 @@
+case,pace_option,matching_training_runs,meets_ten_run_count
+validation_1,observed_pace,0,False
+validation_1,30_seconds_slower,0,False
+validation_2,observed_pace,0,False
+validation_2,30_seconds_slower,0,False
+validation_3,observed_pace,0,False
+validation_3,30_seconds_slower,0,False
+validation_4,observed_pace,0,False
+validation_4,30_seconds_slower,0,False
