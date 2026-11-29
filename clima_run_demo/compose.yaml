@@ -1,0 +1,14 @@
+services:
+  planner:
+    build: .
+    ports:
+      - "127.0.0.1:7860:7860"
+    volumes:
+      - "./runtime/model.json:/app/runtime/model.json:ro"
+    environment:
+      HOST: "0.0.0.0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:7860/healthz', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

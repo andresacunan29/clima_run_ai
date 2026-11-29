@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clima Run AI</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#e8f2ed;background:#0c1615;--green:#b6f480;--muted:#abc2b9;--line:#2e4741;--card:#142522}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{max-width:1050px;padding:42px 22px;margin:auto}
+header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:26px}
+h1{font-size:clamp(2.8rem,8vw,5rem);letter-spacing:-.07em;line-height:1;margin:0;color:var(--green)}
+h2{margin:0 0 12px;font-size:1.25rem;color:var(--green)}p{margin:8px 0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1fr 1.1fr;gap:18px}.card{background:var(--card);border:1px solid var(--line);padding:20px;border-radius:14px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{font-size:.9rem}
+input,button,select{font:inherit;border-radius:8px;padding:8px 10px}input,select{width:100%;border:1px solid var(--line);color:inherit;background:#0a1816;margin-top:4px}
+button{cursor:pointer;background:var(--green);color:#112315;border:1px solid var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #eee;outline-offset:2px}
+.secondary{background:transparent;color:var(--green)}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.mode-picker{margin-bottom:18px}.full{grid-column:1/-1}.section-label{margin:4px 0 -6px;color:var(--green);font-size:.9rem}
+#weather{margin-bottom:18px}.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#weather-status{margin-top:12px}button:disabled{opacity:.6;cursor:wait}
+#starter-form{margin-top:14px}#starter-reasons{padding-left:20px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:.88rem}th,td{padding:10px 5px;border-bottom:1px solid var(--line)}
+footer{margin-top:18px}.metrics{display:flex;gap:12px;flex-wrap:wrap}.metrics div{background:#0a1816;flex:1 0 110px;padding:12px;border-radius:8px;color:var(--muted);font-size:.86rem}.metrics output{display:block;color:var(--green);font-size:1.4rem}
+a{color:var(--green)}@media(max-width:750px){.layout,form,.weather-grid{grid-template-columns:minmax(0,1fr)}main{padding-top:26px}}
+.field{min-width:0}.field input,.field select{display:block}.pair{display:flex;gap:6px;align-items:center}.pair input,.pair select{min-width:0;flex:1}.pair button{white-space:nowrap}
+.tip{position:relative;display:inline-block;margin-left:6px}.tip button{border-radius:50%;padding:0;width:23px;height:23px;background:transparent;color:var(--green)}
+.tip span{position:absolute;z-index:4;top:105%;left:0;transform:translateX(-50%);background:#263f37;border:1px solid #527067;color:white;border-radius:8px;padding:8px;width:min(210px,55vw);font-size:.85rem;box-shadow:0 3px 10px #0006}
+#race-tools{margin-bottom:18px}summary{cursor:pointer;color:var(--green)}#race-tools form{margin-top:12px}
+#calendar{max-width:340px;padding:10px;border:1px solid var(--line);border-radius:8px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.days button{padding:4px;background:transparent;color:inherit;border:1px solid transparent}.days button:hover,.days button[aria-pressed=true]{border-color:var(--green)}
+:root{color-scheme:dark}
+</style>
+</head>
+<body><main>
+<header><h1>Clima Run AI</h1><p>Plan your next run around your usual effort and the weather you expect.</p></header>
+<nav class="buttons mode-picker" aria-label="Planning mode">
+<button type="button" data-mode="history" aria-pressed="true" aria-controls="history">FitRec history demo</button>
+<button type="button" data-mode="starter" class="secondary" aria-pressed="false" aria-controls="starter">New runner</button>
+</nav>
+<section class="card" id="weather">
+<h2>When and where is your run?</h2>
+<details id="race-tools"><summary>Find a race or choose a distance</summary>
+<form id="race-search"><label>Race name<input id="race-query" placeholder="Boston Marathon" minlength="2" maxlength="100" required></label><button>Search races</button></form>
+<p id="race-status" role="status"></p>
+<label id="race-list" hidden>Race and event distance<select id="race-event"></select></label>
+<p id="race-details"></p>
+<label>Distance<select id="distance"><option value="">Choose distance</option><option value="1.609344">1 mile</option><option value="5">5K</option><option value="10">10K</option><option value="21.0975">Half marathon</option><option value="42.195">Marathon</option><option value="custom">Other distance</option></select></label>
+<label id="custom-distance-field" hidden>Distance in kilometers<input type="number" id="custom-distance" min="0.01" step="any"></label>
+<button type="button" id="estimate" class="secondary">Estimate duration from distance and pace</button><p id="estimate-status" role="status"></p></details>
+<div class="weather-grid">
+<form id="place-form" class="full">
+<label>City or postal code<input id="place-search" placeholder="Gainesville, Florida" maxlength="100" minlength="2" required></label>
+<button class="secondary">Find location</button>
+</form>
+<button type="button" id="locate" class="secondary">Use my current location</button>
+<label>Planned duration (minutes)<input id="minutes" type="number" step="any" min="1" max="1440" value="50" required></label>
+<label id="place-choice" class="full" hidden>Run location<select id="place"></select></label>
+<div class="field"><label for="run-date">Run date</label><div class="pair"><input type="date" id="run-date"><button type="button" id="pick-date" class="secondary" aria-expanded="false" aria-controls="calendar">Calendar</button></div>
+<div id="calendar" hidden><div class="pair"><button type="button" id="prev-month" aria-label="Previous month">‹</button><output id="month-label" aria-live="polite"></output><button type="button" id="next-month" aria-label="Next month">›</button></div><div class="days" id="days"></div></div></div>
+<div class="field"><label for="run-time">Start time at the run location</label><div class="pair"><input type="time" id="run-time"><select id="pick-time" aria-label="Pick a start time"></select></div></div>
+<div class="buttons full"><button class="secondary" id="here-now">Here and now</button><button class="secondary" data-delay="0" disabled>Now</button><button class="secondary" data-delay="15" disabled>In 15 minutes</button><button class="secondary" data-delay="60" disabled>In one hour</button></div>
+</div>
+<p id="weather-status" role="status">Search for the race city or allow location access to use your approximate coordinates.</p>
+<div id="timeline"></div>
+<button id="retry-weather" class="secondary" type="button" hidden>Retry forecast</button>
+<p>Hourly forecast for your run location · <a href="https://open-meteo.com/">Open-Meteo</a></p>
+</section>
+<div class="layout" id="history">
+<section class="card"><h2>Plan a run</h2>
+<form id="plan">
+<div class="field"><label for="field-pace">Planned pace (min/mi)</label><span class="tip"><button type="button" aria-label="Help with planned pace" aria-controls="help-pace" aria-expanded="false">ⓘ</button><span hidden id="help-pace" role="tooltip">Your target time for one mile on this run. You can type an exact pace or choose one from the list.</span></span><div class="pair"><input id="field-pace" aria-describedby="help-pace" name="pace" value="9:50" required><select data-pace="pace" aria-label="Pick planned pace"></select></div></div>
+
+<div class="field"><label for="field-altitude">Average route elevation (m)</label><span class="tip"><button type="button" aria-label="Help with average route elevation" aria-controls="help-altitude" aria-expanded="false">ⓘ</button><span hidden id="help-altitude" role="tooltip">Approximate height above sea level along the route. For example, enter 30 for a route around 30 meters above sea level.</span></span><input id="field-altitude" aria-describedby="help-altitude" name="altitude" type="number" step="any" value="30" required></div>
+<button>Compare paces</button>
+</form>
+</section>
+<section class="card"><h2>Pace comparison</h2>
+<p id="result" role="status">Enter a plan or load an example.</p>
+<p id="conditions"></p>
+<table id="comparison" hidden><thead><tr><th>Option</th><th>min/mi</th><th>Similar runs</th><th>Drift (bpm)</th></tr></thead><tbody id="rows"></tbody></table>
+<p>Drift is the predicted difference in average heart rate between the two halves after warmup. The comparison requires at least ten similar historical workouts per pace.</p>
+<p>Model trained on one FitRec runner. Historical validation used recorded conditions. The alternative pace has no observed outcome for the same run.</p>
+</section></div>
+<details class="card" id="examples" style="margin-top:16px"><summary>Explore recorded workouts and a low coverage example</summary>
+<div class="buttons">
+<button class="secondary" data-example="supported">Case 345</button>
+<button class="secondary" data-example="cool">Cooler training run</button>
+<button class="secondary" data-example="warm">Warmer training run</button>
+<button class="secondary" data-example="unsupported">Simulated long run</button>
+</div><p role="status" id="sample-result"></p><p id="sample-conditions"></p>
+<table id="sample-comparison" hidden><thead><tr><th>Example pace</th><th>min/mi</th><th>Similar runs</th><th>Drift (bpm)</th></tr></thead><tbody id="sample-rows"></tbody></table></details>
+<div class="layout" id="starter" hidden>
+<section class="card">
+<h2>Plan without workout history</h2>
+<form id="starter-form">
+<div class="field"><label for="field-experience">Running experience</label><span class="tip"><button type="button" aria-label="Help with running experience" aria-controls="help-experience" aria-expanded="false">ⓘ</button><span hidden id="help-experience" role="tooltip">Pick what best describes your running lately. Coming back after a break can apply even if you have run for years.</span></span><select id="field-experience" aria-describedby="help-experience" name="experience"><option value="new">Just getting started</option><option value="returning">Coming back after a break</option><option value="occasional">I run occasionally</option><option value="regular">I run regularly</option><option value="experienced">Experienced runner</option></select></div>
+<div class="field"><label for="field-goal">Goal for this run</label><span class="tip"><button type="button" aria-label="Help with goal for this run" aria-controls="help-goal" aria-expanded="false">ⓘ</button><span hidden id="help-goal" role="tooltip">Easy run means keeping the effort comfortable. A progression means starting easy and gradually picking up the pace.</span></span><select id="field-goal" aria-describedby="help-goal" name="goal"><option value="easy">Easy run</option><option value="progression">Gradually pick up the pace</option></select></div>
+<div class="field"><label for="field-usual_pace">Usual easy pace (min/mi, optional)</label><span class="tip"><button type="button" aria-label="Help with usual easy pace" aria-controls="help-usual_pace" aria-expanded="false">ⓘ</button><span hidden id="help-usual_pace" role="tooltip">How long one mile takes at a comfortable effort. Enter 9:50 for 9 minutes and 50 seconds, or pick a pace.</span></span><div class="pair"><input id="field-usual_pace" aria-describedby="help-usual_pace" name="usual_pace" placeholder="9:50 min/mi"><select data-pace="usual_pace" aria-label="Pick usual easy pace"></select></div></div>
+<div class="field"><label for="field-usual_duration">How long is a typical easy run for you? (minutes, optional)</label><span class="tip"><button type="button" aria-label="Help with how long is a typical easy run for you?" aria-controls="help-usual_duration" aria-expanded="false">ⓘ</button><span hidden id="help-usual_duration" role="tooltip">If most easy runs take about 30 minutes, enter 30. Leave it blank if you’re unsure.</span></span><input id="field-usual_duration" aria-describedby="help-usual_duration" name="usual_duration" type="number" step="any" min="1"></div>
+
+<div class="field full" id="weather-familiarity" hidden><label for="field-weather_familiarity">How does this weather compare with your usual runs?</label><span class="tip"><button type="button" aria-label="Help with how does this weather compare with your usual runs?" aria-controls="help-weather_familiarity" aria-expanded="false">ⓘ</button><span hidden id="help-weather_familiarity" role="tooltip">Compare the temperature and humidity shown above with the conditions you usually run in.</span></span><select id="field-weather_familiarity" aria-describedby="help-weather_familiarity" name="weather_familiarity"><option value="unknown">Not sure</option><option value="similar">Similar to conditions I’m used to</option><option value="warmer">Warmer or more humid than I’m used to</option></select></div>
+<button type="submit" class="full">Get starter plan</button>
+</form>
+</section>
+<section class="card">
+<h2>Starter plan</h2>
+<p id="starter-result" role="status">Choose a location and time, then enter your run details.</p>
+<p id="starter-reference"></p>
+<ul id="starter-reasons" hidden></ul>
+<p>Starter plans use simple rules based on your answers. They give effort guidance without a heart rate prediction or a calculated pace adjustment.</p>
+<p>For hot runs, check your local heat conditions and <a href="https://www.cdc.gov/extreme-heat/risk-factors/extreme-heat-and-athletes.html" target="_blank" rel="noopener noreferrer">CDC guidance for exercising in heat</a>.</p>
+</section>
+</div>
+<footer class="card"><h2>System metrics</h2>
+<div class="metrics" id="metrics"></div>
+<p id="offline"></p>
+<p>Requests count since startup. Time measures server processing. <a href="/metrics">Prometheus metrics</a> · <a href="/healthz">Health check</a></p></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+let places = [];
+let locationRequest = 0;
+let planRequest = 0;
+let sampleRequest = 0;
+let weatherTimer;
+function clearComparison() {
+  ++planRequest;
+  byId('result').textContent = 'Compare paces for your current plan.';
+  byId('conditions').textContent = '';
+  byId('comparison').hidden = true;
+}
+
+let forecast = null;
+let forecastState = 'unselected';
+let weatherRequest = 0;
+let relativeStart = null;
+const placeSelect = byId('place');
+const dateInput = byId('run-date');
+const timeInput = byId('run-time');
+let useNow = false;
+function localStart() { return dateInput.value && timeInput.value ? dateInput.value + 'T' + timeInput.value : ''; }
+function setShortcuts(enabled) {
+  for (const button of document.querySelectorAll('[data-delay]')) button.disabled = !enabled;
+}
+const weatherStatus = byId('weather-status');
+const retryWeather = byId('retry-weather');
+
+function setForecastState(state, message) {
+  forecastState = state;
+  if (state !== 'forecast') {
+    clearComparison();
+    byId('timeline').replaceChildren();
+  }
+  weatherStatus.textContent = message;
+  byId('weather-familiarity').hidden = state !== 'forecast';
+  retryWeather.hidden = state !== 'error';
+  if (state !== 'forecast') {
+    forecast = null;
+    byId('starter-form').elements.namedItem('weather_familiarity').value = 'unknown';
+    byId('starter-result').textContent = 'Get a starter plan for the selected location and time.';
+    byId('starter-reference').textContent = '';
+    byId('starter-reasons').hidden = true;
+  }
+}
+
+function setDelay(minutes) {
+  const selected = places[placeSelect.value];
+  if (!selected) return;
+  const at = new Date(Date.now() + minutes * 60000);
+  useNow = minutes === 0;
+  relativeStart = Math.floor(at.getTime() / 1000);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: selected.timezone, year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', hourCycle:'h23',
+  }).formatToParts(at);
+  const time = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  dateInput.value = time.year + '-' + time.month + '-' + time.day;
+  timeInput.value = time.hour + ':' + time.minute;
+  byId('pick-time').value = '';
+  fetchForecast();
+}
+
+async function fetchForecast() {
+  const request = ++weatherRequest;
+  const place = places[placeSelect.value];
+  if (!place || !localStart()) {
+    setForecastState('unselected', 'Choose a location and start time.');
+    return;
+  }
+  const duration = byId('minutes');
+  if (!duration.validity.valid) {
+    setForecastState('invalid', 'Enter a planned duration from 1 to 1440 minutes.');
+    return;
+  }
+  setForecastState('loading', 'Looking up the forecast for ' + place.label + '…');
+  const {latitude, longitude, timezone} = place;
+  const params = new URLSearchParams({latitude, longitude, timezone, duration:duration.value, start:localStart()});
+  if (useNow) params.set('now','1');
+  if (relativeStart !== null) params.set('timestamp', relativeStart);
+  try {
+    const response = await fetch('/api/forecast?' + params);
+    const data = await response.json();
+    if (request !== weatherRequest) return;
+    if (!response.ok) {
+      setForecastState(response.status === 400 ? 'invalid' : 'error', data.message);
+    } else if (data.status === 'out_of_range') {
+      setForecastState('out_of_range', 'Too early for an hourly forecast. Check again around ' +
+        data.available_on + '. You can still make a starter plan.');
+    } else {
+      forecast = {...data, place:place.label};
+      const clock = point => point.at.slice(11,16);
+      const reading = point => clock(point) + ' · ' + point.temperature.toFixed(1) + ' °C · ' + point.humidity + '% humidity';
+      const points = data.timeline;
+      const first = points[0], last = points[points.length - 1];
+      const date = data.start.slice(0,10);
+      if (useNow) { dateInput.value = date; timeInput.value = data.start.slice(11,16); }
+      setForecastState('forecast', place.label + ' · ' + date + ' · ' + timezone);
+      const checkpoints = points.length <= 2 || Number(duration.value) <= 60 ? [first, last] : points;
+      for (const point of checkpoints) {
+        const line = document.createElement('p');
+        const day = point.at.slice(0,10) !== date ? point.at.slice(0,10) + ' ' : '';
+        const offset = point.at.slice(-6) !== first.at.slice(-6) ? ' (UTC' + point.at.slice(-6) + ')' : '';
+        line.textContent = (point === first ? 'Start · ' : point === last ? 'Finish · ' : '') + day + reading(point) + offset;
+        byId('timeline').append(line);
+      }
+    }
+  } catch {
+    if (request === weatherRequest) setForecastState('error', 'Could not reach the forecast service. Try again.');
+  }
+}
+
+byId('place-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const lookup = ++locationRequest;
+  ++weatherRequest;
+  places = [];
+  setShortcuts(false);
+  byId('place-choice').hidden = true;
+  setForecastState('loading', 'Looking for locations…');
+  try {
+    const params = new URLSearchParams({q:byId('place-search').value});
+    const response = await fetch('/api/places?' + params);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message);
+    if (lookup !== locationRequest) return;
+    places = data.places;
+    if (!places.length) {
+      setForecastState('unselected', 'No locations found. Try a nearby city or add the state or country.');
+      return;
+    }
+    placeSelect.replaceChildren(new Option('Select the matching location', ''),
+      ...places.map((place, index) => new Option(place.label, index)));
+    byId('place-choice').hidden = false;
+    if (places.length === 1) {
+      placeSelect.value = '0';
+      selectPlace();
+    } else {
+      setForecastState('unselected', 'Select the matching location from the list.');
+    }
+  } catch (error) {
+    if (lookup === locationRequest) setForecastState('unselected', error.message || 'City lookup failed. Try again.');
+  }
+});
+
+function resetLocation(message) {
+  ++locationRequest;
+  ++weatherRequest;
+  places = [];
+  placeSelect.replaceChildren();
+  byId('place-choice').hidden = true;
+  setShortcuts(false);
+  setForecastState('unselected', message);
+}
+byId('place-search').addEventListener('input', () => resetLocation('Select Find location to search.'));
+async function locate(startNow) {
+  resetLocation('Waiting for location permission…');
+  const lookup = locationRequest;
+  try {
+    if (!navigator.geolocation) throw new Error('Location is unavailable. Search by city instead.');
+    const pos = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {timeout:12000}));
+    if (lookup !== locationRequest) return;
+    const latitude = Number(pos.coords.latitude.toFixed(2));
+    const longitude = Number(pos.coords.longitude.toFixed(2));
+    const response = await fetch('/api/location-zone?' + new URLSearchParams({latitude, longitude}));
+    const data = await response.json();
+    if (lookup !== locationRequest) return;
+    if (!response.ok) throw new Error('Location lookup failed. Try searching by city.');
+    byId('place-search').value = '';
+    places = [{latitude, longitude, timezone:data.timezone, label:'Current location (' + latitude + ', ' + longitude + ')'}];
+    placeSelect.replaceChildren(new Option(places[0].label, '0'));
+    byId('place-choice').hidden = false;
+    setShortcuts(true);
+    if (startNow) setDelay(0); else selectPlace();
+  } catch (error) {
+    if (lookup === locationRequest) resetLocation(error.code === 1 ? 'Location permission declined. Enter the race city instead.' : 'Could not get your location. Enter a city or postal code.');
+  }
+}
+byId('locate').onclick = () => locate(false);
+byId('here-now').onclick = () => locate(true);
+byId('minutes').addEventListener('input', () => {
+  clearTimeout(weatherTimer);
+  ++weatherRequest;
+  setForecastState('loading', 'Updating the forecast for this duration…');
+  weatherTimer = setTimeout(fetchForecast, 300);
+});
+byId('plan').addEventListener('input', clearComparison);
+
+function selectPlace() {
+  const selected = Boolean(places[placeSelect.value]);
+  setShortcuts(selected);
+  if (selected && (dateInput.value || timeInput.value) && relativeStart === null) fetchForecast();
+  else if (selected) setDelay(60);
+  else {
+    ++weatherRequest;
+    setForecastState('unselected', 'Select the matching location from the list.');
+  }
+}
+placeSelect.addEventListener('change', selectPlace);
+function scheduleChanged() {
+  relativeStart = null;
+  useNow = false;
+  byId('pick-time').value = '';
+  fetchForecast();
+}
+dateInput.onchange = timeInput.onchange = scheduleChanged;
+document.querySelectorAll('[data-delay]').forEach(button => button.onclick = () => setDelay(Number(button.dataset.delay)));
+retryWeather.addEventListener('click', fetchForecast);
+
+async function refresh() {
+  try {
+    const response = await fetch('/api/status');
+    if (!response.ok) throw new Error();
+    const s = await response.json();
+    const data = [['Requests',s.total],['Compared',s.outcomes.compared],['Low coverage',s.outcomes.low_support],['Starter plans',s.outcomes.starter],
+      ['Invalid inputs',s.outcomes.invalid],['Server errors',s.outcomes.error],['Mean latency',s.mean_ms === null ? '—' : s.mean_ms.toFixed(2)+' ms']];
+    byId('metrics').replaceChildren(...data.map(([label,value]) => {
+      const item = document.createElement('div');
+      const number = document.createElement('output');
+      number.textContent = value;
+      item.append(number,label);
+      return item;
+    }));
+    byId('offline').textContent = 'FitRec model validation · ' + s.validation_runs + ' runs · MAE ' +
+      s.validation_mae.toFixed(3) + ' bpm · Training mean baseline ' + s.baseline_mae.toFixed(3) + ' bpm';
+  } catch { byId('offline').textContent = 'Metrics unavailable. Check the app connection.'; }
+}
+async function run(payload) {
+  const sample = Boolean(payload.example);
+  const ticket = sample ? ++sampleRequest : ++planRequest;
+  const current = () => ticket === (sample ? sampleRequest : planRequest);
+  const panel = id => byId((sample ? 'sample-' : '') + id);
+  panel('result').textContent = 'Comparing…';
+  panel('conditions').textContent = '';
+  panel('comparison').hidden = true;
+  try {
+    const response = await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await response.json();
+    if (!current()) return;
+    if (!response.ok) { panel('result').textContent = data.message; return; }
+    panel('result').textContent = data.result === 'compared' ? 'Both paces have enough historical examples.' :
+      'Too few similar runs to compare these paces.';
+    const c = data.context;
+    panel('conditions').textContent = [sample ? {supported:'Historical case 345', unsupported:'Simulated long run', cool:'Cooler recorded training run', warm:'Warmer recorded training run'}[payload.example] : payload.place,
+      c.duration.toFixed(1)+' min',c.temperature.toFixed(1)+' °C',c.humidity.toFixed(1)+'% humidity',c.altitude.toFixed(1)+' m'].join(' · ');
+    panel('rows').replaceChildren(...data.options.map(o => {
+      const row = document.createElement('tr');
+      [o.option,o.pace,o.matches,o.drift === null ? '—' : (o.drift > 0 ? '+' : '') + o.drift.toFixed(2)].forEach(value => {
+        row.insertCell().textContent = value;
+      });
+      return row;
+    }));
+    panel('comparison').hidden = false;
+  } catch { if (current()) panel('result').textContent = 'Could not reach the planner. Check that the server is running.'; }
+  finally { refresh(); }
+}
+byId('plan').addEventListener('submit',event => {
+  event.preventDefault();
+  if (!forecast) {
+    byId('result').textContent = 'Choose a location and a start time with a forecast, or try a historical example.';
+    byId('conditions').textContent = '';
+    byId('comparison').hidden = true;
+    return;
+  }
+  run({...Object.fromEntries(new FormData(event.target)), duration:byId('minutes').value, temperature:forecast.temperature,
+    humidity:forecast.humidity, place:forecast.place + ' · '+forecast.start.slice(0,16).replace('T',' ')+' local · run average'});
+});
+document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click',()=>run({example:button.dataset.example})));
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
+  byId('examples').hidden = button.dataset.mode !== 'history';
+  for (const control of document.querySelectorAll('[data-mode]')) {
+    const active = control === button;
+    control.setAttribute('aria-pressed', active);
+    control.classList.toggle('secondary', !active);
+    byId(control.dataset.mode).hidden = !active;
+  }
+}));
+byId('starter-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const result = byId('starter-result');
+  const reasons = byId('starter-reasons');
+  const reference = byId('starter-reference');
+  const button = form.querySelector('button[type=submit]');
+  if (!byId('minutes').reportValidity()) return;
+  const payload = {...Object.fromEntries(new FormData(form)), duration:byId('minutes').value};
+  reference.textContent = '';
+  reasons.hidden = true;
+  if (['unselected', 'invalid', 'loading'].includes(forecastState)) {
+    result.textContent = 'Choose a location and start time, then wait for the forecast lookup.';
+    return;
+  }
+  if (forecast) {
+    payload.temperature = forecast.temperature;
+    payload.humidity = forecast.humidity;
+  }
+  const planWeatherRequest = weatherRequest;
+  button.disabled = true;
+  result.textContent = 'Planning…';
+  try {
+    const response = await fetch('/api/starter', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const plan = await response.json();
+    if (planWeatherRequest !== weatherRequest) return;
+    if (!response.ok) {
+      result.textContent = plan.message;
+      return;
+    }
+    result.textContent = plan.title;
+    reference.textContent = plan.reference ? 'Your usual easy pace: ' + plan.reference + ' min/mi' : '';
+    reasons.replaceChildren(...plan.reasons.map(reason => {
+      const item = document.createElement('li');
+      item.textContent = reason;
+      return item;
+    }));
+    reasons.hidden = false;
+  } catch {
+    if (planWeatherRequest === weatherRequest) {
+      result.textContent = 'Could not reach the planner. Check that the server is running.';
+    }
+  } finally {
+    button.disabled = false;
+    refresh();
+  }
+});
+function clockLabel(hour, minute) {
+  return (hour % 12 || 12) + ':' + String(minute).padStart(2,'0') + (hour < 12 ? ' AM' : ' PM');
+}
+const timePicker = byId('pick-time');
+timePicker.add(new Option('Pick time…', ''));
+for (let minute = 0; minute < 1440; minute += 15) {
+  const hour = Math.floor(minute / 60), part = minute % 60;
+  timePicker.add(new Option(clockLabel(hour, part), String(hour).padStart(2,'0') + ':' + String(part).padStart(2,'0')));
+}
+timePicker.onchange = () => {
+  if (!timePicker.value) return;
+  timeInput.value = timePicker.value;
+  scheduleChanged();
+};
+
+const calendar = byId('calendar');
+const calendarButton = byId('pick-date');
+let month;
+function toggleCalendar(open) {
+  calendar.hidden = !open;
+  calendarButton.setAttribute('aria-expanded', open);
+}
+function renderMonth() {
+  byId('month-label').textContent = month.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const days = byId('days');
+  days.replaceChildren();
+  for (const weekday of ['Su','Mo','Tu','We','Th','Fr','Sa']) {
+    const label = document.createElement('small');
+    label.textContent = weekday;
+    days.append(label);
+  }
+  for (let i=0; i<month.getDay(); i++) days.append(document.createElement('span'));
+  const year = month.getFullYear(), m = month.getMonth();
+  const length = new Date(year,m+1,0).getDate();
+  for (let day=1; day<=length; day++) {
+    const date = [year, String(m+1).padStart(2,'0'), String(day).padStart(2,'0')].join('-');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = day;
+    button.setAttribute('aria-label', date);
+    button.setAttribute('aria-pressed', date === dateInput.value);
+    button.onclick = () => {
+      dateInput.value = date;
+      toggleCalendar(false);
+      calendarButton.focus();
+      scheduleChanged();
+    };
+    days.append(button);
+  }
+}
+calendarButton.onclick = () => {
+  if (!calendar.hidden) return toggleCalendar(false);
+  const anchor = dateInput.value ? new Date(dateInput.value+'T12:00') : new Date();
+  month = new Date(anchor.getFullYear(),anchor.getMonth(),1);
+  renderMonth();
+  toggleCalendar(true);
+};
+for (const [id, step] of [['prev-month',-1],['next-month',1]]) {
+  byId(id).onclick = () => { month.setMonth(month.getMonth()+step); renderMonth(); };
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !calendar.hidden) { toggleCalendar(false); calendarButton.focus(); }
+});
+
+for (const select of document.querySelectorAll('[data-pace]')) {
+  const input = byId('field-'+select.dataset.pace);
+  select.add(new Option('Pick pace…',''));
+  for (let seconds = 240; seconds<=1200; seconds+=10) {
+    const label = Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0');
+    select.add(new Option(label,label));
+  }
+  select.onchange = () => {
+    if (!select.value) return;
+    input.value = select.value;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  input.addEventListener('input', () => { select.value = ''; });
+}
+
+for (const tip of document.querySelectorAll('.tip')) {
+  const button = tip.querySelector('button'), body = tip.querySelector('[role=tooltip]');
+  let pinned = false;
+  function show(open) { body.hidden = !open; button.setAttribute('aria-expanded', open); }
+  function close() { pinned = false; show(false); }
+  tip.onmouseenter = () => show(true);
+  tip.onmouseleave = () => { if (!pinned && document.activeElement !== button) show(false); };
+  button.onfocus = () => show(true);
+  button.onblur = close;
+  button.onclick = () => { pinned = !pinned; show(pinned); };
+  button.onkeydown = event => { if (event.key === 'Escape') close(); };
+}
+
+let raceRequest = 0, races = [];
+const raceSelect = byId('race-event'), distanceSelect = byId('distance');
+byId('race-search').onsubmit = async event => {
+  event.preventDefault();
+  const request = ++raceRequest;
+  byId('race-list').hidden = true;
+  byId('race-status').textContent = 'Searching upcoming races…';
+  try {
+    const response = await fetch('/api/races?' + new URLSearchParams({q:byId('race-query').value}));
+    const data = await response.json();
+    if (request !== raceRequest) return;
+    if (!response.ok) throw new Error();
+    races = data.events;
+    raceSelect.replaceChildren(new Option('Select your event…',''), ...races.map((r,i) =>
+      new Option([r.name,r.event,r.distance,r.date,r.city].filter(Boolean).join(' · '),i)));
+    byId('race-list').hidden = !races.length;
+    byId('race-status').textContent = (data.directory_available ? '' : 'Live directory unavailable. ') +
+      (races.length ? 'Choose the event you registered for.' : 'No matching listing. Enter your distance, city and start below.');
+  } catch {
+    if (request === raceRequest) byId('race-status').textContent = 'Search unavailable. Enter your race details manually.';
+  }
+};
+function eventKm(race) {
+  if (race.km) return race.km;
+  const value = (String(race.distance || '') + ' ' + race.event).toLowerCase();
+  const units = value.match(/(\d+(?:\.\d+)?)\s*(km|kilometers?|k\b|mi\b|miles?)/);
+  if (units) return Number(units[1]) * (units[2].startsWith('mi') ? 1.609344 : 1);
+  if (/half[ -]?marathon/.test(value)) return 21.0975;
+  if (/\bmarathon\b/.test(value)) return 42.195;
+  return 0;
+}
+distanceSelect.onchange = () => {
+  byId('custom-distance-field').hidden = distanceSelect.value !== 'custom';
+  byId('estimate-status').textContent = '';
+};
+byId('estimate').onclick = () => {
+  const km = Number(distanceSelect.value === 'custom' ? byId('custom-distance').value : distanceSelect.value);
+  const paceInput = byId(byId('history').hidden ? 'field-usual_pace' : 'field-pace');
+  const pace = /^(\d{1,2}):([0-5]\d)$/.exec(paceInput.value.trim());
+  const status = byId('estimate-status');
+  if (!km || km<=0) { status.textContent = 'Choose the race distance first.'; return; }
+  if (!pace || +pace[1]<1 || +pace[1]>60) { status.textContent = 'Enter a pace such as 9:50 in the planner below.'; paceInput.focus(); return; }
+  const minutes = Math.max(1, Math.round(km / 1.609344 * (+pace[1] + +pace[2]/60)));
+  if (!Number.isFinite(minutes) || minutes > 1440) { status.textContent = 'This estimate exceeds the 24 hour forecast window for one run.'; return; }
+  byId('minutes').value = minutes;
+  byId('minutes').dispatchEvent(new Event('input'));
+  status.textContent = minutes + ' minutes at ' + paceInput.value + ' per mile. You can edit the duration below.';
+};
+raceSelect.onchange = async () => {
+  const race = races[raceSelect.value];
+  if (!race) return;
+  resetLocation('Loading the race location…');
+  const lookup = locationRequest;
+  const km = eventKm(race);
+  const standard = Array.from(distanceSelect.options).find(o => Number(o.value)>0 && Math.abs(Number(o.value)-km)<0.005);
+  distanceSelect.value = standard ? standard.value : km ? 'custom' : '';
+  byId('custom-distance').value = km || '';
+  distanceSelect.onchange();
+  byId('minutes').value = '';
+  relativeStart = null;
+  useNow = false;
+  dateInput.value = race.date;
+  timeInput.value = race.time;
+  timePicker.value = '';
+  byId('place-search').value = race.city;
+  const details = byId('race-details');
+  details.textContent = 'Selected ' + race.event + '. ' + (race.time ? 'Check your wave time. ' : 'Enter your assigned start time. ') + 'Enter or estimate your duration. ';
+  if (/^https?:\/\//i.test(race.url)) {
+    const link = document.createElement('a');
+    link.href = race.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Race listing';
+    details.append(link);
+  }
+  try {
+    let matches = race.location ? [race.location] : [];
+    if (!race.location && race.search) {
+      const response = await fetch('/api/places?' + new URLSearchParams({q:race.search}));
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      matches = data.places.filter(p => (!race.country || p.country === race.country) &&
+        (!race.city_name || p.label.split(',')[0].toLowerCase() === race.city_name.toLowerCase()));
+    }
+    if (lookup !== locationRequest) return;
+    if (!matches.length) throw new Error();
+    places = matches;
+    placeSelect.replaceChildren(new Option('Select the start location',''),...places.map((p,i)=>new Option(p.label,i)));
+    byId('place-choice').hidden = false;
+    if (places.length === 1) placeSelect.value = '0';
+    setShortcuts(places.length===1);
+    fetchForecast();
+  } catch {
+    if (lookup === locationRequest) setForecastState('unselected','Confirm the start city using Find location below.');
+  }
+};
+
+refresh();
+setInterval(refresh,5000);
+</script>
+</body></html>

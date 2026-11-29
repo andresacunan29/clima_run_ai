@@ -1,0 +1,8 @@
+{
+  "eligible_test_runs": 93,
+  "ridge_mae_bpm": 1.701551571467712,
+  "ridge_rmse_bpm": 2.1826167223203314,
+  "training_mean_baseline_mae_bpm": 1.7359160291661704,
+  "plans_with_support_for_both_paces": 4,
+  "notes": "Historical inputs. The one pending test workout is excluded. Only the observed pace has a measured outcome."
+}
