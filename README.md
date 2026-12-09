@@ -1,147 +1,96 @@
-# Clima Run AI: Dataset Access
+# Clima Run AI
 
-This is my playground for the Dataset Access & Playground Notebook homework.
-It loads real FitRec records and checks what information I can use.
+## 1. Project overview
 
-## What to submit
+Clima Run AI helps recreational runners plan a workout before they leave. Enter a location, start time, intended pace, and duration. The app can look up hourly weather and compare two paces, 30 seconds per mile apart, when both have enough similar workouts. New runners can get a suggested starting effort based on their experience and usual easy runs.
 
-This homework asks for the GitHub repository URL, the direct URL to
-`playground.ipynb`, and a short note naming the dataset, storage, and one finding.
-The notebook evidence will support Sections 6.1, 6.2, 6.4, and 6.6 later.
-Update any affected infrastructure choice now if it changed.
+The semester model is a Ridge regression trained on one FitRec runner to estimate heart rate drift after warmup. Its final historical test covered 93 eligible runs. The model's mean absolute error was **1.702 bpm**, compared with **1.736 bpm** for the training mean. Both pace options had enough history in **4 of 93** plans. Only the pace actually run had a measured outcome. The result supports comparing estimates when coverage exists, with no claim that switching pace will improve the outcome.
 
-## Source and storage
+## 2. Repository contents
 
-Source: https://cseweb.ucsd.edu/~jmcauley/datasets/fitrec.html
+| Path | Contents |
+| --- | --- |
+| [clima_run_demo/](clima_run_demo/) | Python server, browser UI, pace and support logic, forecast and race lookup, and Docker configuration |
+| [clima_run_demo/demo_model.json](clima_run_demo/demo_model.json) | Synthetic coefficients and sample workouts for an offline demo |
+| [clima_run_demo/evidence/final_test.json](clima_run_demo/evidence/final_test.json) | Aggregate final FitRec test metrics |
+| [playground_clean.ipynb](playground_clean.ipynb) | Notebook that evaluates and exports the original model with authorized data |
+| [evidence/](evidence/) | Dataset preparation and experiment summaries |
+| [documentation/](documentation/) | Completed project document and original dataset access notes |
+| [videos/](videos/) | Narrated demo and reproduction notes |
 
-Citation: Jianmo Ni, Larry Muhlstein, and Julian McAuley. Modeling heart rate
-and activity data for personalized fitness recommendation. WWW, 2019.
+## 3. Run the system
 
-Variant: raw `endomondoHR.json.gz` and `endomondoMeta.json.gz`.
-The authors report 253020 workouts from 1104 users, including several sports.
-No numbered raw release is shown on the source page. The notebook records file
-hashes and retrieval dates for downloads it performs. For existing files with no
-earlier manifest, the original download date remains unknown.
+### Local Python
 
-The authors allow academic use only and ask that the dataset not be redistributed
-or used commercially. Raw data stays out of the repository, including a private
-repository. The notebook downloads from the authors' hosted files and keeps local
-copies in the ignored `data/` folder. There is no reupload to Drive or S3.
-This is a response to the source restrictions in Step 1. The notebook
-is reproducible from the source rather than depending only on my own laptop file.
-If a separate institutional upload is required, permission must be clarified first.
+Install Python 3.12 or newer and Git. The app uses the Python standard library and system time zone data. The local launch was tested with Python 3.12.16. If your system lacks IANA time zone data, install it through your OS package manager. The Docker image already includes it.
 
-Use a private course repo and give the instructor access. Saved outputs show
-field names, types, array lengths, and quality summaries. They omit runner IDs,
-workout IDs, source profile URLs, coordinates, and individual heart rate readings.
-
-## Files
-
-* `playground.ipynb`: downloads, sampling, schema, previews, quality checks, weather match.
-* `requirements.txt`: initial libraries; the final cell records installed versions.
-* `.gitignore`: keeps raw data, caches, and environment files out of Git.
-* `evidence/dataset_access.json`: created after execution, with fingerprints and findings.
-* `data/`: created locally, not committed.
-
-## Run on my Mac
-
-1. Copy these files into the root of the Clima Run AI repo. If a README,
-   requirements file, or `.gitignore` already exists, merge the relevant entries
-   instead of replacing unrelated work.
-2. Open the repo folder in VS Code. Select the existing Python `aml` environment
-   as the notebook kernel. The uploaded notebook reports Python 3.14.6;
-   this notebook records the actual version when it runs.
-3. In the VS Code terminal, with that environment active, install dependencies:
-
-```bash
-python -m pip install -r requirements.txt
+```sh
+git clone https://github.com/andresacunan29/clima_run_ai.git
+cd clima_run_ai/clima_run_demo
+python3 app.py
 ```
 
-`python -m pip` runs pip with that Python environment. `install` installs libraries.
-`-r requirements.txt` reads the list from that file. Installing packages and selecting
-the same environment as the notebook kernel are both needed.
+Open [http://localhost:7860](http://localhost:7860). Open **Explore offline examples**, then click **Sample run** for a comparison or **Simulated long run** to see both estimates withheld. The **New runner** tab works without a forecast and explains how it arrived at its suggested effort. Stop the process with Ctrl+C.
 
-4. If the two datasets are already on the Mac, keep them in `data/` inside this
-   repo. The downloader reuses them. A fresh download is about 3 GB compressed.
-   Hashing existing files also takes time, but it does not load them all into RAM.
-5. Open `playground.ipynb`, restart its kernel, and choose Run All. Save it when
-   finished. Check that the download, previews, and quality cells succeeded.
-6. Read the findings. Weather retrieval can fail independently; if it does,
-   report that gap rather than claiming a successful new match.
-7. Confirm the final cell generated pinned `requirements.txt` and
-   `evidence/dataset_access.json`. It also records the actual Python version.
+### Docker Compose
 
-The notebook code has comments and short syntax explanations before each section.
-No credentials are needed for the public dataset links or this weather request.
+Install Docker with Compose and start the Docker engine. From the cloned repository:
 
-## Known findings from the earlier uploaded exploration
-
-The earlier notebook inspected 30 runs from one runner with 15,000 heart rate
-readings. Twelve runs triggered timing review, and 18 did not trigger those two
-flags. This is not a final usable-training count. One matching weather entry had
-only a weather category, so numerical temperature and humidity were obtained
-separately through Open-Meteo. The original plots also showed unusual heart rate,
-pace, and altitude behavior that needs review.
-
-The new playground starts with empty outputs. These earlier findings are not
-presented as evidence that the new retrieval notebook has already been executed.
-After running it, use its actual outputs in the submission.
-
-## What still needs work for Milestone 3
-
-* Check more workouts and weather coverage.
-* Set final quality rules before making drift labels.
-* Document raw versus processed data and transformations.
-* Separate whole runs in time order for training, validation, and final testing.
-* Connect the source hashes, code version, and settings to each experiment.
-* Update the data-related risk and trustworthiness rows using actual evidence.
-
-This homework does not train a model. Prompt tuning, RAG retrieval, and document
-chunking do not apply to this regression project.
-
-## Infrastructure note
-
-Local CPU development and local working data still match the prototype plan.
-The dataset is larger than the exploratory 30-run sample, so the notebook streams
-records and keeps only a small sample in memory. Public hosting is not required.
-The new assignment says final deployment will use Docker. If Section 2.4 of the
-earlier plan excludes Docker, revise that statement to say the final package will
-use Docker. A Dockerfile is not needed for this particular submission yet.
-
-## Commit and push
-
-Run these commands in the actual project repo after the notebook succeeds.
-If files were already tracked before adding `.gitignore`, ignoring them does not
-remove them from old commits. Review `git status` before committing.
-
-```bash
-git status
-git add .gitignore README.md requirements.txt
-git commit -m "Document FitRec source and notebook setup"
-git add playground.ipynb evidence/dataset_access.json
-git commit -m "Add dataset retrieval and quality exploration"
-git push
+```sh
+cd clima_run_demo
+docker compose up --build
 ```
 
-`status` shows changes. `add` selects files for the next commit. `commit` saves
-a version locally; `-m` provides its message. `push` sends those commits to GitHub.
-If this is a new repo with no remote, connect it to GitHub before `push`.
+Open [http://localhost:7860](http://localhost:7860). Use one launcher at a time. After Ctrl+C, run `docker compose down` from the same folder.
 
-Do not add `explore_data.ipynb` as uploaded without reviewing its saved outputs.
-It includes actual identifiers and location information. The supplied `.gitignore`
-keeps these exploratory notebooks out of new commits.
+The default demo uses only the checked in synthetic fixture. The interface labels it and shows no FitRec validation score in that mode. To run the original fitted model, use authorized FitRec data and follow the [model export instructions](clima_run_demo/README.md#1-export-the-model-from-vs-code). The app loads a compatible local `clima_run_demo/runtime/model.json` when present. Keep this export local because it contains per workout support features. The root [requirements.txt](requirements.txt) covers the dataset access notebook. [requirements_first_model.txt](requirements_first_model.txt) pins the model experiment environment. Neither is required to serve the app.
 
-After pushing, open `playground.ipynb` on GitHub and check that the outputs are
-visible. For a private repo, invite the instructor using the correct GitHub account.
-Submit the repo link and the direct notebook link, not the ZIP file.
+## 4. Video demonstration
 
-## Evidence links
+See the [narrated screencast and its commands](videos/README.md). It shows the app starting, a supported input, a comparison with insufficient history, the API and metrics, and a rejected request.
 
-FitRec dataset and terms: https://cseweb.ucsd.edu/~jmcauley/datasets/fitrec.html
+## 5. Deployment strategy
 
-Open-Meteo historical weather documentation: https://open-meteo.com/en/docs/historical-weather-api
+[Dockerfile](clima_run_demo/Dockerfile) uses Python 3.14 slim, installs time zone data, and runs the server as an unprivileged user. [Compose](clima_run_demo/compose.yaml) sets `HOST=0.0.0.0` inside the container and publishes port 7860 on the host loopback only. Locally the server binds to `127.0.0.1` by default. There are no required secrets or environment variables. The optional model directory is mounted read only. The health check uses `/healthz`.
 
-Weather attribution: Open-Meteo, historical reanalysis data. API data is provided
-under CC BY 4.0, and the free service permits noncommercial use. This notebook
-makes one weather call per execution. Record the same permission and attribution
-in the full Milestone 3 source record: https://open-meteo.com/en/terms
+Live location, forecasts, and race lookup depend on Open-Meteo and RunSignup. Start with the offline examples if those services are unavailable. The server validates planner inputs and caps the plan body at 2,048 bytes. Request bodies are excluded from routine access logs. This setup is for a local demo.
+
+## 6. Monitoring and metrics
+
+Run these commands in a second terminal while the app is running:
+
+```sh
+curl -fsS http://localhost:7860/healthz
+curl -fsS http://localhost:7860/api/status
+curl -fsS http://localhost:7860/metrics
+```
+
+The app serves Prometheus text at `/metrics`. The browser shows the same counters and mean processing time. Metrics reset on restart. Use the following as manual review triggers for a demo or smoke test. Automatic alerts are outside the current setup.
+
+| Signal | What it tells you | When to act |
+| --- | --- | --- |
+| Planner requests by outcome | Whether a request compared paces, withheld results, returned a starter plan, or failed | Any unexpected server error in the smoke test prompts a log check and a retry |
+| Low coverage | How often the comparison withholds estimates | If the known supported example is withheld, check the loaded model mode and matching inputs |
+| Invalid inputs | Whether the validation control rejected a request | The deliberate bad pace should add exactly one invalid request. If it does not, check input validation |
+| Planner processing time | Server time for planning and validation | If more than 5% of repeated offline requests take over 100 ms of server time, check the model and host. Measure the separate **5 s** end to end target from input through weather lookup and result display |
+
+Forecast requests are outside the planner counters and timings. Check the forecast panel directly or retry the forecast when the weather provider fails. The project recorded a local browser p95 of **2.69 ms** over 100 repeats after weather was ready. The full five second target was left unverified by that measurement.
+
+## 7. Project documentation
+
+* [Final Working Document, Sections 1 through 9](documentation/Clima_Run_AI_Milestones_5_and_6.docx) covers the proposal, architecture, risks, model selection, and operational evidence from the semester.
+* [Dataset access and use restrictions](documentation/dataset_access.md) explains how to obtain the authorized FitRec data.
+* [Original demo and model notes](clima_run_demo/README.md) explain the notebook export and the supported test cases.
+* [Deployment evidence notes](clima_run_demo/milestone_evidence.md) describe the system tests and monitoring evidence.
+
+The course report has a separate submission. The project document above is the working dossier.
+
+## 8. Version control practices
+
+The semester history on `main` includes [dataset access](https://github.com/andresacunan29/clima_run_ai/commit/3ea28dad3f5f30e5271fcede68993983f27243c1), [the first model experiments](https://github.com/andresacunan29/clima_run_ai/commit/f02de8ec4fdd3009be02b72b7adfd33fa3ba7f18), [weather and expanded preparation](https://github.com/andresacunan29/clima_run_ai/commit/0afede9b15a9db4d0413b70586ae873c3863b259), and [the deployed demo and final test results](https://github.com/andresacunan29/clima_run_ai/commit/6d3e1e0709e4552a525eec49148cac36734b912b). The repository handoff adds the synthetic demo and checks its browser, API, and metrics flows. ChatGPT and Codex assisted with code, testing, documentation, and demo narration. Course feedback informed the label review, support checks, and reproducibility work.
+
+## 9. Scope and omissions
+
+The small app keeps its server, model logic, UI, and Docker files together in `clima_run_demo/`. It exposes metrics directly, so there are no separate Grafana dashboards, Kubernetes configuration, or CI pipeline. The app collects no feedback records. The Final Working Document describes how feedback could be handled in a later release.
+
+FitRec records and the original local export stay outside Git under the dataset's academic access terms. There is no model download or Git LFS step for the synthetic demo. The [dataset notes](documentation/dataset_access.md) document where to request access for reproduction.

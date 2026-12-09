@@ -54,10 +54,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             return self.reply(200, PAGE, "text/html; charset=utf-8")
         if self.path == "/healthz":
-            return self.reply(200, {"status": "ready", "model": "ridge_weather_v1"})
+            return self.reply(200, {"status": "ready", "model": MODEL_NAME})
         if self.path == "/api/status":
             outcomes, _, total, seconds = metrics()
             return self.reply(200, {
+                "model": MODEL_NAME,
                 "outcomes": outcomes,
                 "total": total,
                 "mean_ms": 1000 * seconds / total if total else None,
@@ -131,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
                     values = [float(form[name]) for name in names]
                     result, options = plan_options(MODEL, pace, *values)
                 context = {"pace": pace, **dict(zip(names, values, strict=True))}
-                body = {"result": result, "options": options, "context": context}
+                body = {"result": result, "options": options, "context": context, "model": MODEL_NAME}
             status = 200
         except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
             result, status = "invalid", 400
@@ -159,12 +160,15 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     path = ROOT / "runtime/model.json"
-    if not path.is_file():
-        raise SystemExit("Run the export cell in README.md to create runtime/model.json.")
+    using_demo = not path.exists()
+    MODEL_NAME = "synthetic_demo" if using_demo else "ridge_weather_v1"
+    if using_demo:
+        path = ROOT / "demo_model.json"
     MODEL = json.loads(path.read_text(encoding="utf-8"))
     if MODEL["version"] != 1 or tuple(MODEL["features"]) != FEATURES or not MODEL["support_rows"]:
         raise SystemExit("Export a compatible frozen model from the notebook.")
-    PAGE = (ROOT / "index.html").read_bytes()
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    PAGE = page.replace("{{MODEL_NAME}}", MODEL_NAME).encode("utf-8")
     host = os.environ.get("HOST", "127.0.0.1")
-    print("Clima Run AI ready at http://localhost:7860", flush=True)
+    print(f"Clima Run AI ready at http://localhost:7860 ({MODEL_NAME})", flush=True)
     ThreadingHTTPServer((host, 7860), Handler).serve_forever()

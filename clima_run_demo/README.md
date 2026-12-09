@@ -1,6 +1,6 @@
 # Clima Run AI
 
-Local deployment for Milestones 5 and 6. The planner compares a runner's planned pace with one 30 seconds per mile slower. It displays estimated heart rate drift only when both options have at least ten similar historical runs.
+Local deployment for Milestones 5 and 6. See the [repository README](../README.md#3-run-the-system) for a clean clone launch. The app starts with synthetic examples if the original model export is absent. The export and historical case results below apply to the original FitRec evaluation. The planner compares a runner's planned pace with one 30 seconds per mile slower. It displays estimated heart rate drift only when both options have at least ten similar historical runs.
 
 For either mode, find a city or postal code and choose a start time in that location's time zone. In one hour sets the start one hour from now. The app shows start and finish weather for runs up to one hour and each intervening forecast hour for longer runs. The planner weights hourly temperature and humidity by the minutes spent in each hour. Use my current location asks permission and rounds coordinates to two decimal places before lookup. The query or coordinates and forecast date range go to Open-Meteo. Pace and experience stay in the local app. The example panel works offline and never fills the live form. Cooler and warmer examples use real training rows at the 25th and 75th temperature percentiles.
 
@@ -88,4 +88,4 @@ Use the same CSV as the notebook. This reads the saved chronological test alloca
 
 Use `milestone_evidence.md` to collect your results. For the presentation, open the app, show the historical comparison, then the low coverage response. Point to the live counters. Explain one offline model metric and one live service metric.
 
-Stop with Ctrl+C, then run `docker compose down`. If you have a startup issue, check the model export and use `docker compose logs planner`. Keep the previous working code and matching local model export together so you can restore them if a later change breaks the demo.
+Stop with Ctrl+C, then run `docker compose down`. If you have a startup issue, check the optional model export and use `docker compose logs planner`. Keep the previous working code and matching local model export together so you can restore them if a later change breaks the demo.

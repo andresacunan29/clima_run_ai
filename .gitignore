@@ -17,3 +17,8 @@ venv/
 !.env.example
 *service-account*.json
 *credentials*.json
+
+# Local model export and optional notebook outputs.
+/clima_run_demo/runtime/
+*.log
+.Rhistory
