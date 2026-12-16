@@ -1,2 +1,4 @@
 # Count notebooks as documentation so GitHub lists the repo as Python
 *.ipynb linguist-documentation
+# The browser UI is one HTML file; leave it out of the language bar
+*.html linguist-detectable=false
