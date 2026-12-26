@@ -22,6 +22,16 @@ RECENT = {"drift_bpm": "recent_drift", "late_hr_bpm": "recent_late_hr"}
 OUTPUT = Path(__file__).resolve().parent / "evidence"
 
 
+def load_primary(folder):
+    """All workouts, then the main runner's development and held-out runs with features."""
+    everything = read_runs(folder / "workout_features.csv")
+    primary = read_runs(folder / "candidates_with_weather_v1.csv")
+    primary = primary[primary["weather_status"].eq("matched") & primary["review_status"].eq("not_reviewed")]
+    primary = add_features(primary, everything)
+    held_out = primary["split"].eq("test")
+    return everything, primary[~held_out].reset_index(drop=True), primary[held_out].reset_index(drop=True)
+
+
 def v1_model():
     return make_pipeline(StandardScaler(), Ridge(alpha=1.0))
 
@@ -45,6 +55,33 @@ def rolling(frame, columns, target):
     return {name: np.concatenate([fold[name] for fold in folds]) for name in folds[0]}
 
 
+def pace_direction(runs, excluded):
+    """Change in each target per extra minute per mile, within the same runner and quarter.
+
+    A slower pace is expected to lower heart rate. This checks which target agrees,
+    after accounting for run length and for fitness changing between quarters.
+    """
+    runs = runs[runs["screen_pass"] & runs["drift_bpm"].abs().lt(15) & ~runs["workout_id"].isin(excluded)].copy()
+    runs["quarter"] = runs["start_utc"].dt.year * 4 + runs["start_utc"].dt.quarter
+    runs["log_duration"] = np.log(runs["duration_minutes"])
+    result = {}
+    for label, group in runs.groupby("history_label"):
+        if len(group) < 60:
+            continue
+        result[label] = {"runs": len(group)}
+        inputs = group[["pace_min_mile", "log_duration"]]
+        inputs = (inputs - inputs.groupby(group["quarter"]).transform("mean")).to_numpy()
+        for target in HISTORY:
+            y = group[target] - group.groupby("quarter")[target].transform("mean")
+            slope, *_ = np.linalg.lstsq(inputs, y, rcond=None)
+            residual = y - inputs @ slope
+            freedom = len(group) - 2 - group["quarter"].nunique()
+            error = np.sqrt(np.linalg.inv(inputs.T @ inputs)[0, 0] * (residual @ residual) / freedom)
+            result[label][target] = {"bpm_per_min_mile": float(slope[0]),
+                                     "interval_95": [float(slope[0] - 1.96 * error), float(slope[0] + 1.96 * error)]}
+    return result
+
+
 def support_report(supported, blend_errors):
     """Coverage of the pace comparison, and blend error inside and outside it."""
     size = np.abs(blend_errors)
@@ -66,15 +103,10 @@ def main():
     parser.add_argument("folder", type=Path)
     parser.add_argument("--stage", choices=("development", "final"), required=True)
     args = parser.parse_args()
-    everything = read_runs(args.folder / "workout_features.csv")
-    primary = read_runs(args.folder / "candidates_with_weather_v1.csv")
-    primary = primary[primary["weather_status"].eq("matched") & primary["review_status"].eq("not_reviewed")]
-    primary = add_features(primary, everything)
-    dev = primary[primary["split"] != "test"].reset_index(drop=True)
-    test = primary[primary["split"] == "test"]
+    everything, dev, test = load_primary(args.folder)
     # Runners that played no part in choosing the features or settings. No weather was collected for them.
     others = everything[everything["screen_pass"] & everything["drift_bpm"].abs().lt(15)
-                        & everything["runner_id"].ne(primary["runner_id"].iloc[0])]
+                        & everything["runner_id"].ne(dev["runner_id"].iloc[0])]
     others = {label: add_features(group, everything)
               for label, group in others.groupby("history_label") if len(group) >= 200}
 
@@ -88,6 +120,8 @@ def main():
         for name, rule in (("v1", v1_support), ("v2", v2_support)):
             supported = np.concatenate([rule(dev.iloc[old], dev.iloc[new]) for old, new in folds])
             section["development"][f"support_{name}"] = support_report(supported, errors["blend"])
+        no_weather = rolling(dev, PLAN + HISTORY[target], target)["blend"]
+        section["development"]["blend_versus_blend_without_weather"] = compare_errors(errors["blend"], no_weather)
         if args.stage == "development":
             continue
         errors = candidate_errors(dev, test, columns, target)
@@ -99,6 +133,8 @@ def main():
             "support_v1": support_report(v1_support(dev[dev["split"] == "training"], test), errors["blend"]),
             "support_v2": support_report(v2_support(dev, test), errors["blend"]),
         }
+        no_weather = candidate_errors(dev, test, PLAN + HISTORY[target], target)["blend"]
+        section["held_out_test"]["blend_versus_blend_without_weather"] = compare_errors(errors["blend"], no_weather)
         if target == "drift_bpm":
             train = dev[dev["split"] == "training"]
             actual = test[target].to_numpy()
@@ -111,6 +147,8 @@ def main():
             section["other_runners_without_weather"][label] = {
                 "scored_runs": len(errors["mean"]), **summary(errors)}
 
+    if args.stage == "final":
+        report["pace_direction"] = pace_direction(everything, set(test["workout_id"]))
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / f"{args.stage}.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

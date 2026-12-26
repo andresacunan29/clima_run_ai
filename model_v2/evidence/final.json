@@ -1,0 +1,401 @@
+{
+  "drift_bpm": {
+    "development": {
+      "scored_runs": 220,
+      "recent_average_versus_mean": {
+        "mae_bpm": 1.8398212743163398,
+        "reference_mae_bpm": 1.8230939725468303,
+        "improvement_percent": -0.9175227399902841,
+        "interval_95_percent": [
+          -4.777208946514478,
+          2.7146232346400216
+        ]
+      },
+      "blend_versus_mean": {
+        "mae_bpm": 1.5772995819743865,
+        "reference_mae_bpm": 1.8230939725468303,
+        "improvement_percent": 13.482266645260932,
+        "interval_95_percent": [
+          6.869163975467296,
+          20.245815292404412
+        ]
+      },
+      "v1_inputs_versus_mean": {
+        "mae_bpm": 1.6319541143637413,
+        "reference_mae_bpm": 1.8230939725468303,
+        "improvement_percent": 10.484366744741635,
+        "interval_95_percent": [
+          3.5067185498457385,
+          17.492280019199722
+        ]
+      },
+      "blend_versus_recent_average": {
+        "mae_bpm": 1.5772995819743865,
+        "reference_mae_bpm": 1.8398212743163398,
+        "improvement_percent": 14.268869265005312,
+        "interval_95_percent": [
+          6.800835671510889,
+          22.12802921987142
+        ]
+      },
+      "support_v1": {
+        "plans": 220,
+        "plans_supported": 10,
+        "coverage_percent": 4.545454545454546,
+        "mae_supported_bpm": 1.6014684910529642,
+        "mae_unsupported_bpm": 1.5761486815420735
+      },
+      "support_v2": {
+        "plans": 220,
+        "plans_supported": 173,
+        "coverage_percent": 78.63636363636364,
+        "mae_supported_bpm": 1.4648127965068758,
+        "mae_unsupported_bpm": 1.9913466859292652
+      },
+      "blend_versus_blend_without_weather": {
+        "mae_bpm": 1.5772995819743865,
+        "reference_mae_bpm": 1.606411689958046,
+        "improvement_percent": 1.8122445301938739,
+        "interval_95_percent": [
+          0.35272618964483166,
+          3.318458749748773
+        ]
+      }
+    },
+    "held_out_test": {
+      "runs": 93,
+      "recent_average_versus_mean": {
+        "mae_bpm": 1.743209897905769,
+        "reference_mae_bpm": 1.7342199098762705,
+        "improvement_percent": -0.5183880070976699,
+        "interval_95_percent": [
+          -8.804726822737813,
+          6.407242461345962
+        ]
+      },
+      "blend_versus_mean": {
+        "mae_bpm": 1.689138690529665,
+        "reference_mae_bpm": 1.7342199098762705,
+        "improvement_percent": 2.599509963521396,
+        "interval_95_percent": [
+          -5.906873890854455,
+          9.64366558476061
+        ]
+      },
+      "v1_inputs_versus_mean": {
+        "mae_bpm": 1.691337579961317,
+        "reference_mae_bpm": 1.7342199098762705,
+        "improvement_percent": 2.4727158113421077,
+        "interval_95_percent": [
+          -7.295283933958638,
+          10.40017475010548
+        ]
+      },
+      "blend_versus_recent_average": {
+        "mae_bpm": 1.689138690529665,
+        "reference_mae_bpm": 1.743209897905769,
+        "improvement_percent": 3.10181851543313,
+        "interval_95_percent": [
+          -4.054120120314097,
+          10.015784161474699
+        ]
+      },
+      "interval_80_half_width_bpm": 2.4654414970418506,
+      "interval_80_observed_coverage": 0.8172043010752689,
+      "support_v1": {
+        "plans": 93,
+        "plans_supported": 4,
+        "coverage_percent": 4.301075268817205,
+        "mae_supported_bpm": 2.95982905944978,
+        "mae_unsupported_bpm": 1.6320290110276376
+      },
+      "support_v2": {
+        "plans": 93,
+        "plans_supported": 81,
+        "coverage_percent": 87.09677419354838,
+        "mae_supported_bpm": 1.661022529940224,
+        "mae_unsupported_bpm": 1.8789227745083945
+      },
+      "blend_versus_blend_without_weather": {
+        "mae_bpm": 1.689138690529665,
+        "reference_mae_bpm": 1.6993072934189954,
+        "improvement_percent": 0.5983969426077929,
+        "interval_95_percent": [
+          -1.4580475581105816,
+          2.667763882304894
+        ]
+      },
+      "v1_as_submitted": {
+        "mae_bpm": 1.701551571467712,
+        "reference_mae_bpm": 1.7359160291661704,
+        "improvement_percent": 1.9796152072496853,
+        "interval_95_percent": [
+          -7.5534793629240795,
+          9.479272880714419
+        ]
+      }
+    },
+    "other_runners_without_weather": {
+      "runner_08": {
+        "scored_runs": 151,
+        "recent_average_versus_mean": {
+          "mae_bpm": 2.162470406183206,
+          "reference_mae_bpm": 2.3905528861631393,
+          "improvement_percent": 9.540992851490849,
+          "interval_95_percent": [
+            0.32325390431097234,
+            18.118811558585342
+          ]
+        },
+        "blend_versus_mean": {
+          "mae_bpm": 2.068735746834664,
+          "reference_mae_bpm": 2.3905528861631393,
+          "improvement_percent": 13.462038057856773,
+          "interval_95_percent": [
+            7.654718548209103,
+            18.65739563657288
+          ]
+        },
+        "blend_versus_recent_average": {
+          "mae_bpm": 2.068735746834664,
+          "reference_mae_bpm": 2.162470406183206,
+          "improvement_percent": 4.334610040466869,
+          "interval_95_percent": [
+            -3.015279509141824,
+            10.85779267481076
+          ]
+        }
+      }
+    }
+  },
+  "late_hr_bpm": {
+    "development": {
+      "scored_runs": 220,
+      "recent_average_versus_mean": {
+        "mae_bpm": 4.800577174247159,
+        "reference_mae_bpm": 4.940084305548365,
+        "improvement_percent": 2.823982804190639,
+        "interval_95_percent": [
+          -1.8989371958109103,
+          7.811249890878056
+        ]
+      },
+      "blend_versus_mean": {
+        "mae_bpm": 3.892645542093114,
+        "reference_mae_bpm": 4.940084305548365,
+        "improvement_percent": 21.202851989364625,
+        "interval_95_percent": [
+          15.232562416073172,
+          27.31087175462236
+        ]
+      },
+      "v1_inputs_versus_mean": {
+        "mae_bpm": 4.261212634933081,
+        "reference_mae_bpm": 4.940084305548365,
+        "improvement_percent": 13.742106989000613,
+        "interval_95_percent": [
+          5.002095644240444,
+          21.53633638201255
+        ]
+      },
+      "blend_versus_recent_average": {
+        "mae_bpm": 3.892645542093114,
+        "reference_mae_bpm": 4.800577174247159,
+        "improvement_percent": 18.912968153593525,
+        "interval_95_percent": [
+          13.40162442816515,
+          24.322662900745133
+        ]
+      },
+      "support_v1": {
+        "plans": 220,
+        "plans_supported": 10,
+        "coverage_percent": 4.545454545454546,
+        "mae_supported_bpm": 1.7398846403618535,
+        "mae_unsupported_bpm": 3.995157965985079
+      },
+      "support_v2": {
+        "plans": 220,
+        "plans_supported": 173,
+        "coverage_percent": 78.63636363636364,
+        "mae_supported_bpm": 3.2533390105549005,
+        "mae_unsupported_bpm": 6.2458376688188775
+      },
+      "blend_versus_blend_without_weather": {
+        "mae_bpm": 3.892645542093114,
+        "reference_mae_bpm": 3.9232658580556707,
+        "improvement_percent": 0.7804802700200342,
+        "interval_95_percent": [
+          -1.1368974454560514,
+          2.8055878270195684
+        ]
+      }
+    },
+    "held_out_test": {
+      "runs": 93,
+      "recent_average_versus_mean": {
+        "mae_bpm": 4.929242785158211,
+        "reference_mae_bpm": 5.033244744744744,
+        "improvement_percent": 2.0663004654228767,
+        "interval_95_percent": [
+          -4.703455233480565,
+          7.9820051057435215
+        ]
+      },
+      "blend_versus_mean": {
+        "mae_bpm": 3.598593542245916,
+        "reference_mae_bpm": 5.033244744744744,
+        "improvement_percent": 28.503505695739516,
+        "interval_95_percent": [
+          23.140857823104305,
+          33.58139359745744
+        ]
+      },
+      "v1_inputs_versus_mean": {
+        "mae_bpm": 3.5140552346756233,
+        "reference_mae_bpm": 5.033244744744744,
+        "improvement_percent": 30.183104281891314,
+        "interval_95_percent": [
+          23.21784166658254,
+          37.74669162748241
+        ]
+      },
+      "blend_versus_recent_average": {
+        "mae_bpm": 3.598593542245916,
+        "reference_mae_bpm": 4.929242785158211,
+        "improvement_percent": 26.99500310511863,
+        "interval_95_percent": [
+          20.039474603402915,
+          33.98427573663641
+        ]
+      },
+      "interval_80_half_width_bpm": 5.794227058274885,
+      "interval_80_observed_coverage": 0.7849462365591398,
+      "support_v1": {
+        "plans": 93,
+        "plans_supported": 4,
+        "coverage_percent": 4.301075268817205,
+        "mae_supported_bpm": 3.4484730042573304,
+        "mae_unsupported_bpm": 3.6053405327173134
+      },
+      "support_v2": {
+        "plans": 93,
+        "plans_supported": 81,
+        "coverage_percent": 87.09677419354838,
+        "mae_supported_bpm": 3.17032611206132,
+        "mae_unsupported_bpm": 6.489398695991937
+      },
+      "blend_versus_blend_without_weather": {
+        "mae_bpm": 3.598593542245916,
+        "reference_mae_bpm": 3.700759923776549,
+        "improvement_percent": 2.7606865518143286,
+        "interval_95_percent": [
+          0.19485858116476856,
+          5.533228936504646
+        ]
+      }
+    },
+    "other_runners_without_weather": {
+      "runner_08": {
+        "scored_runs": 151,
+        "recent_average_versus_mean": {
+          "mae_bpm": 6.681801222017167,
+          "reference_mae_bpm": 7.024189639347424,
+          "improvement_percent": 4.8744187573225295,
+          "interval_95_percent": [
+            -4.139602802249661,
+            13.478102517439353
+          ]
+        },
+        "blend_versus_mean": {
+          "mae_bpm": 5.285780719510683,
+          "reference_mae_bpm": 7.024189639347424,
+          "improvement_percent": 24.748889325235336,
+          "interval_95_percent": [
+            17.073733719603915,
+            30.94430637410594
+          ]
+        },
+        "blend_versus_recent_average": {
+          "mae_bpm": 5.285780719510683,
+          "reference_mae_bpm": 6.681801222017167,
+          "improvement_percent": 20.892876877367506,
+          "interval_95_percent": [
+            11.779621917377828,
+            28.538626903162747
+          ]
+        }
+      }
+    }
+  },
+  "pace_direction": {
+    "runner_01": {
+      "runs": 89,
+      "drift_bpm": {
+        "bpm_per_min_mile": -0.2487807844815202,
+        "interval_95": [
+          -1.2751292377246422,
+          0.7775676687616018
+        ]
+      },
+      "late_hr_bpm": {
+        "bpm_per_min_mile": -18.240556612356457,
+        "interval_95": [
+          -20.419891416639366,
+          -16.061221808073547
+        ]
+      }
+    },
+    "runner_02": {
+      "runs": 371,
+      "drift_bpm": {
+        "bpm_per_min_mile": 0.8787246496124854,
+        "interval_95": [
+          0.16274089265006342,
+          1.5947084065749073
+        ]
+      },
+      "late_hr_bpm": {
+        "bpm_per_min_mile": -8.665931511687495,
+        "interval_95": [
+          -10.341899710020378,
+          -6.989963313354611
+        ]
+      }
+    },
+    "runner_05": {
+      "runs": 72,
+      "drift_bpm": {
+        "bpm_per_min_mile": 0.5289778731596769,
+        "interval_95": [
+          -0.9808560491911208,
+          2.0388117955104748
+        ]
+      },
+      "late_hr_bpm": {
+        "bpm_per_min_mile": -13.368584027903063,
+        "interval_95": [
+          -14.975975266340482,
+          -11.761192789465644
+        ]
+      }
+    },
+    "runner_08": {
+      "runs": 301,
+      "drift_bpm": {
+        "bpm_per_min_mile": -0.973532789034622,
+        "interval_95": [
+          -1.4637974442933892,
+          -0.483268133775855
+        ]
+      },
+      "late_hr_bpm": {
+        "bpm_per_min_mile": -7.555006541314832,
+        "interval_95": [
+          -8.988382198615575,
+          -6.121630884014087
+        ]
+      }
+    }
+  }
+}

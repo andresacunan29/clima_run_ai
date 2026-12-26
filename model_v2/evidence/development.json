@@ -51,6 +51,15 @@
         "coverage_percent": 78.63636363636364,
         "mae_supported_bpm": 1.464812796506876,
         "mae_unsupported_bpm": 1.991346685929265
+      },
+      "blend_versus_blend_without_weather": {
+        "mae_bpm": 1.5772995819743865,
+        "reference_mae_bpm": 1.606411689958046,
+        "improvement_percent": 1.8122445301938739,
+        "interval_95_percent": [
+          0.3527261896448425,
+          3.318458749748751
+        ]
       }
     }
   },
@@ -67,12 +76,12 @@
         ]
       },
       "blend_versus_mean": {
-        "mae_bpm": 3.8926455420931134,
+        "mae_bpm": 3.892645542093114,
         "reference_mae_bpm": 4.940084305548365,
-        "improvement_percent": 21.202851989364635,
+        "improvement_percent": 21.202851989364625,
         "interval_95_percent": [
-          15.232562416073227,
-          27.310871754622344
+          15.232562416073215,
+          27.31087175462236
         ]
       },
       "v1_inputs_versus_mean": {
@@ -85,19 +94,19 @@
         ]
       },
       "blend_versus_recent_average": {
-        "mae_bpm": 3.8926455420931134,
+        "mae_bpm": 3.892645542093114,
         "reference_mae_bpm": 4.800577174247159,
         "improvement_percent": 18.912968153593525,
         "interval_95_percent": [
-          13.401624428165098,
-          24.3226629007451
+          13.40162442816513,
+          24.322662900745122
         ]
       },
       "support_v1": {
         "plans": 220,
         "plans_supported": 10,
         "coverage_percent": 4.545454545454546,
-        "mae_supported_bpm": 1.739884640361859,
+        "mae_supported_bpm": 1.7398846403618564,
         "mae_unsupported_bpm": 3.995157965985078
       },
       "support_v2": {
@@ -105,7 +114,16 @@
         "plans_supported": 173,
         "coverage_percent": 78.63636363636364,
         "mae_supported_bpm": 3.253339010554899,
-        "mae_unsupported_bpm": 6.245837668818879
+        "mae_unsupported_bpm": 6.245837668818882
+      },
+      "blend_versus_blend_without_weather": {
+        "mae_bpm": 3.892645542093114,
+        "reference_mae_bpm": 3.9232658580556694,
+        "improvement_percent": 0.7804802700200009,
+        "interval_95_percent": [
+          -1.136897445456031,
+          2.8055878270195573
+        ]
       }
     }
   }
