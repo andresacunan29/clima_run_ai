@@ -39,13 +39,18 @@ def _get(params, cache):
     return None
 
 
-def add_weather(runs, cache, progress=False):
-    """Average the hours each run touched. A run without a full reply keeps missing values."""
+def add_weather(runs, cache, progress=False, largest=None):
+    """Average the hours each run touched. A run without a full reply keeps missing values.
+
+    With `largest`, only the places and years holding the most runs are requested.
+    """
     cache = Path(cache)
     cache.mkdir(parents=True, exist_ok=True)
     runs = runs.copy()
     cell = [(runs[c] * 4).round() / 4 for c in ("latitude", "longitude")]
     groups = list(runs.groupby([*cell, runs["start"].dt.year]))
+    if largest:
+        groups = sorted(groups, key=lambda item: -len(item[1]))[:largest]
     result = pd.DataFrame(np.nan, index=runs.index, columns=list(FIELDS.values()))
     jobs = []
     for (latitude, longitude, year), group in groups:

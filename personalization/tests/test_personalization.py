@@ -10,8 +10,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from personalization import extract_fitrec  # noqa: E402
-from personalization.data import CONDITIONS, add_calendar, clean, history_table, runner_lines  # noqa: E402
-from personalization.evaluate import score_runner  # noqa: E402
+from personalization.curve import STEPS, past_shape  # noqa: E402
+from personalization.data import (CONDITIONS, DESIGN_RUNNERS, add_calendar, clean, history_table,  # noqa: E402
+                                  runner_lines, second_accounts, split_runners)
+from personalization.deep import sequences  # noqa: E402
+from personalization.evaluate import MAIN, TREES, score  # noqa: E402
 
 TARGET = "average_hr"
 
@@ -25,7 +28,7 @@ def runs():
         pace, minutes = rng.uniform(7.5, 10, n), rng.uniform(30, 100, n)
         people.append(pd.DataFrame({
             "runner": f"p{number}", "start": pd.Timestamp("2020-01-01", tz="UTC") + pd.to_timedelta(np.arange(n) * 2, "D"),
-            "minutes": minutes, "pace": pace, "latitude": 40.0, "longitude": 0.0,
+            "minutes": minutes, "pace": pace, "latitude": 40.0, "longitude": 0.0, "climb": 5.0,
             "average_hr": 130 + 8 * number - 7 * (pace - 8.7) + rng.normal(0, 3, n),
             **{name: rng.uniform(5, 25, n) for name in CONDITIONS}}))
     return clean(add_calendar(pd.concat(people, ignore_index=True)))
@@ -51,20 +54,41 @@ def test_history_never_mixes_runners(runs):
     pd.testing.assert_frame_equal(alone, together.loc[alone.index])
 
 
-def test_held_out_runner_does_not_affect_training(runs):
-    changed = runs.copy()
-    changed.loc[changed["runner"] == "p4", TARGET] = 190
-    pick = lambda r: r[(r["size"] == 0) & (r["model"] == "xgboost")]["predicted"].to_numpy()  # noqa: E731
-    np.testing.assert_allclose(pick(score_runner(runs, TARGET, "p4", False)),
-                               pick(score_runner(changed, TARGET, "p4", False)))
-
-
 def test_history_helps_a_new_runner(runs):
-    scored = score_runner(runs, TARGET, "p4", False)
-    main = scored[scored["model"] == "xgboost"]
-    miss = (main["predicted"] - main["actual"]).abs().groupby(main["size"]).mean()
-    assert miss[10] < 0.5 * miss[0]
-    assert {"plus weather", "own line only"} <= set(scored["model"])
+    new = runs["runner"] == "p4"
+    scored = score(runs[~new], runs[new], TARGET, main_only=True)
+    miss = (scored["predicted"] - scored["actual"]).abs().groupby([scored["model"], scored["size"]]).mean()
+    for model in (MAIN, TREES):
+        assert miss[model, 10] < 0.5 * miss[model, 0]
+    assert scored.groupby("size")["run"].nunique().eq(60).all()
+
+
+def test_sequence_and_curve_inputs_ignore_later_runs(runs):
+    runs = runs.assign(**{name: runs[TARGET] + 0.3 * i for i, name in enumerate(STEPS)})
+    prior = runner_lines(runs, TARGET)
+    table = history_table(runs, TARGET, 10, prior)
+    position = runs.groupby("runner").cumcount()
+    changed = runs.copy()
+    changed.loc[position >= 60, [TARGET, *STEPS]] *= 1.2
+    early = table[position.loc[table.index] < 60]
+    for before, after in zip(sequences(runs, early, TARGET), sequences(changed, early, TARGET)):
+        np.testing.assert_array_equal(before, after)
+    np.testing.assert_array_equal(past_shape(runs, early)[0], past_shape(changed, early)[0])
+
+
+def test_locked_runners_are_whole_and_fixed():
+    names = [f"r{i:04d}" for i in range(850)]
+    runs = pd.DataFrame({"runner": np.repeat(names, 3)})
+    dev, locked = split_runners(runs)
+    assert not set(dev["runner"]) & set(locked["runner"])
+    assert set(DESIGN_RUNNERS) <= set(dev["runner"])
+    assert set(split_runners(runs.sample(frac=1, random_state=1))[1]["runner"]) == set(locked["runner"])
+
+
+def test_smaller_copy_of_an_account_is_found():
+    raw = pd.DataFrame({"runner": ["a"] * 8 + ["b"] * 6 + ["c"] * 8, "start_unix": [*range(8), *range(6), *range(100, 108)],
+                        "minutes": 40.0})
+    assert second_accounts(raw) == {"b"}
 
 
 def test_fitrec_extraction(tmp_path):

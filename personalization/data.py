@@ -7,11 +7,14 @@ import pandas as pd
 
 HISTORY_SIZES = (0, 5, 10, 25, 50, 100)
 HALF_LIFE_DAYS = 30  # an older run counts half as much for every 30 days that passed
+# These ten were used to design the study. Names are the ones extract_fitrec.py gives them.
+DESIGN_RUNNERS = ("r0236", "r0653", "r0607", "r0491", "r0769", "r0501", "r0570", "r0563", "r0165", "r0806")
 TARGETS = {"average_hr": "Average heart rate", "late_hr": "Last 10 minutes"}
 PLAN = ["pace", "log_minutes"]
 CALENDAR = ["summer", "local_hour_sin", "local_hour_cos"]
 CONDITIONS = ["temperature_c", "humidity_percent", "dew_point_c", "wind_kmh", "sunlight_wm2"]
 WEATHER = [*CONDITIONS, "warmer_than_recent"]
+ROUTE = ["climb"]
 FORM = ["days_since_last", "minutes_7d", "minutes_28d"]
 HISTORY = ["n_history", "past_hr", "past_pace", "past_log_minutes", "recent_hr", "similar_hr", "pace_change",
            "minutes_change", "bayes_hr"]
@@ -38,14 +41,38 @@ def load_fitrec(path):
         "latitude": raw["weather_latitude"], "longitude": raw["weather_longitude"]})))
 
 
-def load_apple(path, latitude, longitude):
-    """Apple Watch runs with a recorded average heart rate. Location is a rough home area."""
+def second_accounts(raw):
+    """Accounts that share five or more identical workouts with a bigger account, likely the same person."""
+    totals = raw["runner"].value_counts()
+    same = raw[raw.duplicated(["start_unix", "minutes"], keep=False)]
+    pairs = same.merge(same, on=["start_unix", "minutes"])
+    pairs = pairs[pairs["runner_x"] < pairs["runner_y"]].groupby(["runner_x", "runner_y"]).size()
+    return {min(pair, key=lambda name: (totals[name], name)) for pair in pairs.index[pairs >= 5]}
+
+
+def load_all_runners(path):
+    """The table written by extract_fitrec.py."""
     raw = pd.read_csv(path)
-    raw = raw[raw["app"].eq("Apple Watch") & ~raw["exact_repeat"]]
-    return clean(add_calendar(pd.DataFrame({
-        "runner": "personal", "start": pd.to_datetime(raw["start_utc"], utc=True),
-        "minutes": raw["duration_minutes"], "pace": raw["pace_min_mile"],
-        "average_hr": raw["recorded_average_hr_bpm"], "latitude": latitude, "longitude": longitude})))
+    good = raw["largest_gap_s"].le(300) & raw["speed_cv"].le(0.6) & raw["climb_m_per_km"].le(100)
+    raw = raw[good].drop_duplicates(["runner", "start_unix"])
+    raw = raw[~raw["runner"].isin(second_accounts(raw))]
+    curve = raw.filter(regex=r"^(hr|speed)_\d+$")
+    runs = pd.DataFrame({
+        "runner": raw["runner"], "start": pd.to_datetime(raw["start_unix"], unit="s", utc=True),
+        "minutes": raw["minutes"], "pace": raw["pace_min_mile"], "average_hr": raw["average_hr"],
+        "late_hr": raw["late_hr"], "hr_jumps": raw["hr_jumps"], "climb": raw["climb_m_per_km"],
+        "altitude": raw["mean_altitude_m"], "latitude": raw["latitude"], "longitude": raw["longitude"]})
+    return clean(add_calendar(runs).join(curve))
+
+
+def split_runners(runs, share=0.3, seed=2027):
+    """Lock away whole runners. The first ten were used to design the study, so they stay in development."""
+    names = np.sort(runs["runner"].unique())
+    known = set(runs.loc[runs["runner"].isin(DESIGN_RUNNERS), "runner"])
+    free = np.array([n for n in names if n not in known])
+    locked = np.random.default_rng(seed).choice(free, int(share * len(names)), replace=False)
+    held_out = runs["runner"].isin(locked)
+    return runs[~held_out].reset_index(drop=True), runs[held_out].reset_index(drop=True)
 
 
 def add_calendar(runs):
@@ -68,6 +95,8 @@ def runner_lines(runs, target):
     """Mean and spread of the simple line across training runners, and typical run to run noise."""
     lines, noise = [], []
     for _, group in runs.groupby("runner"):
+        if len(group) < 30:
+            continue
         x, y = design(group["pace"].to_numpy(), group["log_minutes"].to_numpy()), group[target].to_numpy()
         line, *_ = np.linalg.lstsq(x, y, rcond=None)
         lines.append(line)
@@ -125,5 +154,5 @@ def history_table(runs, target, size, prior, start_at=0, half_life=HALF_LIFE_DAY
         return pd.DataFrame()
     table = pd.DataFrame(rows).set_index("index")
     table = table.reindex(columns=[*HISTORY, *FORM, "support", "warmer_than_recent"])
-    conditions = [c for c in CONDITIONS if c in runs]
+    conditions = [c for c in ROUTE + CONDITIONS if c in runs]
     return runs.loc[table.index, ["runner", "start", *PLAN, *CALENDAR, *conditions, target]].join(table)
