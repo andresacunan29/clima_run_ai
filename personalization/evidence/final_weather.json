@@ -1,0 +1,222 @@
+{
+ "all": {
+  "0": {
+   "runners": 46,
+   "runs": 3304,
+   "without": {
+    "mean": 9.332,
+    "interval_95": [
+     7.935,
+     10.85
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": -0.028,
+    "interval_95": [
+     -0.196,
+     0.132
+    ]
+   }
+  },
+  "5": {
+   "runners": 46,
+   "runs": 3304,
+   "without": {
+    "mean": 5.735,
+    "interval_95": [
+     5.004,
+     6.533
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.047,
+    "interval_95": [
+     0.007,
+     0.089
+    ]
+   }
+  },
+  "10": {
+   "runners": 46,
+   "runs": 3304,
+   "without": {
+    "mean": 5.515,
+    "interval_95": [
+     4.867,
+     6.229
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.018,
+    "interval_95": [
+     -0.023,
+     0.056
+    ]
+   }
+  },
+  "25": {
+   "runners": 46,
+   "runs": 3304,
+   "without": {
+    "mean": 5.492,
+    "interval_95": [
+     4.827,
+     6.207
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.005,
+    "interval_95": [
+     -0.046,
+     0.053
+    ]
+   }
+  },
+  "50": {
+   "runners": 46,
+   "runs": 3304,
+   "without": {
+    "mean": 5.462,
+    "interval_95": [
+     4.796,
+     6.177
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.01,
+    "interval_95": [
+     -0.043,
+     0.063
+    ]
+   }
+  },
+  "100": {
+   "runners": 46,
+   "runs": 3304,
+   "without": {
+    "mean": 5.452,
+    "interval_95": [
+     4.784,
+     6.174
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.018,
+    "interval_95": [
+     -0.029,
+     0.065
+    ]
+   }
+  }
+ },
+ "20C or warmer": {
+  "0": {
+   "runners": 34,
+   "runs": 455,
+   "without": {
+    "mean": 9.596,
+    "interval_95": [
+     7.886,
+     11.364
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.379,
+    "interval_95": [
+     -0.011,
+     0.765
+    ]
+   }
+  },
+  "5": {
+   "runners": 34,
+   "runs": 455,
+   "without": {
+    "mean": 6.778,
+    "interval_95": [
+     5.423,
+     8.377
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.238,
+    "interval_95": [
+     0.017,
+     0.464
+    ]
+   }
+  },
+  "10": {
+   "runners": 34,
+   "runs": 455,
+   "without": {
+    "mean": 6.682,
+    "interval_95": [
+     5.392,
+     8.19
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.177,
+    "interval_95": [
+     -0.037,
+     0.368
+    ]
+   }
+  },
+  "25": {
+   "runners": 34,
+   "runs": 455,
+   "without": {
+    "mean": 6.51,
+    "interval_95": [
+     5.238,
+     8.008
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.234,
+    "interval_95": [
+     0.019,
+     0.436
+    ]
+   }
+  },
+  "50": {
+   "runners": 34,
+   "runs": 455,
+   "without": {
+    "mean": 6.385,
+    "interval_95": [
+     5.164,
+     7.849
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.266,
+    "interval_95": [
+     0.061,
+     0.463
+    ]
+   }
+  },
+  "100": {
+   "runners": 34,
+   "runs": 455,
+   "without": {
+    "mean": 6.371,
+    "interval_95": [
+     5.163,
+     7.846
+    ]
+   },
+   "bpm_saved_by_weather": {
+    "mean": 0.237,
+    "interval_95": [
+     0.03,
+     0.438
+    ]
+   }
+  }
+ }
+}

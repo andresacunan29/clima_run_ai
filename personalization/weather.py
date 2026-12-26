@@ -6,6 +6,7 @@ Weather data by Open-Meteo, CC BY 4.0.
 """
 import hashlib
 import json
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -76,3 +77,10 @@ def add_weather(runs, cache, progress=False, largest=None):
                 if len(window) and window.notna().all().all():
                     result.loc[index] = window.mean()
     return runs.join(result)
+
+
+if __name__ == "__main__":
+    from .data import load_all_runners
+
+    table = add_weather(load_all_runners(sys.argv[1]), Path(sys.argv[2]).parent / "weather_cache", True, 250)
+    table[["runner", "start", *FIELDS.values()]].to_pickle(sys.argv[2])
