@@ -22,3 +22,6 @@ venv/
 /clima_run_demo/runtime/
 *.log
 .Rhistory
+
+# The website model learned from FitRec. Only the made up demo model belongs in Git.
+/website/model.js

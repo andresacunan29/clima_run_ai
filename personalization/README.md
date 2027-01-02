@@ -58,7 +58,7 @@ I also checked if sleep, overnight HRV, resting heart rate, temperature, or humi
 * Pace, duration, hills, and weather are what really happened, not what was planned or forecast.
 * The model finds patterns. It cannot prove what would happen if one person slowed down on a given day.
 * Weather was collected only for the busiest places, which cover about half of the runs.
-* This is not medical or heat safety advice. The demo app still uses the one runner model from `model_v2/`.
+* This is not medical or heat safety advice. The demo app still uses the one runner model from `model_v2/`. The [website](../website/) uses a smaller model from this study.
 * FitRec is for academic use only and cannot be shared. The records, tables, and fitted models stay off GitHub.
 
 ## Files
