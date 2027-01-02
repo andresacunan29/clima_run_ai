@@ -1,0 +1,71 @@
+{
+ "0": {
+  "curve model": {
+   "mean": 10.375,
+   "interval_95": [
+    9.402,
+    11.413
+   ]
+  },
+  "flat line at predicted average": {
+   "mean": 11.103,
+   "interval_95": [
+    10.107,
+    12.113
+   ]
+  },
+  "predicted average plus own usual shape": {
+   "mean": 11.103,
+   "interval_95": [
+    10.107,
+    12.113
+   ]
+  }
+ },
+ "5": {
+  "curve model": {
+   "mean": 7.21,
+   "interval_95": [
+    6.687,
+    7.734
+   ]
+  },
+  "flat line at predicted average": {
+   "mean": 8.49,
+   "interval_95": [
+    7.928,
+    9.069
+   ]
+  },
+  "predicted average plus own usual shape": {
+   "mean": 7.541,
+   "interval_95": [
+    7.007,
+    8.082
+   ]
+  }
+ },
+ "25": {
+  "curve model": {
+   "mean": 7.117,
+   "interval_95": [
+    6.588,
+    7.65
+   ]
+  },
+  "flat line at predicted average": {
+   "mean": 8.456,
+   "interval_95": [
+    7.868,
+    9.051
+   ]
+  },
+  "predicted average plus own usual shape": {
+   "mean": 7.301,
+   "interval_95": [
+    6.76,
+    7.876
+   ]
+  }
+ }
+}

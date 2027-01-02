@@ -1,0 +1,7 @@
+-r ../model_v2/requirements.txt
+xgboost==3.5.0
+catboost==1.2.10
+joblib==1.6.0
+scipy==1.18.1
+jax==0.12.2
+optax==0.2.9

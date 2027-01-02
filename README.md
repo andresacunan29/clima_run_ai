@@ -8,6 +8,8 @@ The first version estimated heart rate drift, the change between the two halves 
 
 Version 2 keeps the same inputs and predicts average heart rate over the last 10 minutes of the run. On the same 93 runs the error is **3.51 bpm**, compared with **4.93 bpm** for the runner's recent average, and both paces have enough history in **81 of 93** plans. See [model_v2/README.md](model_v2/README.md) for how this was tested and what it does not show. Only the pace actually run has a measured outcome, so the slower pace is still an estimate.
 
+A follow-up study trains on hundreds of FitRec runners and predicts people the model has never seen. With only 5 past runs from a new runner, average heart rate error drops from **9.29 to 5.48 bpm**, and more than about 10 runs adds little. See [personalization/README.md](personalization/README.md). The app does not use this model yet.
+
 ## 2. Repository contents
 
 | Path | Contents |
@@ -15,6 +17,7 @@ Version 2 keeps the same inputs and predicts average heart rate over the last 10
 | [clima_run_demo/](clima_run_demo/) | Python server, browser UI, pace and support logic, forecast and race lookup, and Docker configuration |
 | [clima_run_demo/demo_model.json](clima_run_demo/demo_model.json) | Synthetic coefficients and sample workouts for an offline demo |
 | [model_v2/](model_v2/) | Version 2 features, evaluation, model export, tests, and aggregate results |
+| [personalization/](personalization/) | Study of 812 runners: how much history a new runner needs, model comparison, weather, and ranges |
 | [clima_run_demo/evidence/final_test.json](clima_run_demo/evidence/final_test.json) | Final FitRec test metrics for the first version |
 | [playground_clean.ipynb](playground_clean.ipynb) | Notebook that evaluates the original model with authorized data |
 | [evidence/](evidence/) | Dataset preparation and experiment summaries |

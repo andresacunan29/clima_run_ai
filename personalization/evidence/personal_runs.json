@@ -1,0 +1,154 @@
+{
+ "usable_runs": 44,
+ "scored_runs": 19,
+ "mae_bpm": {
+  "shared model": {
+   "0": {
+    "mean": 12.31,
+    "interval_95": [
+     9.89,
+     14.72
+    ]
+   },
+   "5": {
+    "mean": 6.26,
+    "interval_95": [
+     4.6,
+     7.99
+    ]
+   },
+   "10": {
+    "mean": 6.45,
+    "interval_95": [
+     4.38,
+     9.12
+    ]
+   },
+   "25": {
+    "mean": 6.28,
+    "interval_95": [
+     4.64,
+     8.01
+    ]
+   }
+  },
+  "population average": {
+   "0": {
+    "mean": 9.53,
+    "interval_95": [
+     7.59,
+     11.48
+    ]
+   },
+   "5": {
+    "mean": 9.53,
+    "interval_95": [
+     7.59,
+     11.48
+    ]
+   },
+   "10": {
+    "mean": 9.53,
+    "interval_95": [
+     7.59,
+     11.48
+    ]
+   },
+   "25": {
+    "mean": 9.53,
+    "interval_95": [
+     7.59,
+     11.48
+    ]
+   }
+  },
+  "own recent average": {
+   "5": {
+    "mean": 7.32,
+    "interval_95": [
+     5.89,
+     8.8
+    ]
+   },
+   "10": {
+    "mean": 7.15,
+    "interval_95": [
+     5.79,
+     8.51
+    ]
+   },
+   "25": {
+    "mean": 7.1,
+    "interval_95": [
+     5.8,
+     8.41
+    ]
+   }
+  },
+  "own line only": {
+   "5": {
+    "mean": 5.8,
+    "interval_95": [
+     4.11,
+     7.48
+    ]
+   },
+   "10": {
+    "mean": 6.67,
+    "interval_95": [
+     5.29,
+     8.48
+    ]
+   },
+   "25": {
+    "mean": 7.19,
+    "interval_95": [
+     4.97,
+     9.2
+    ]
+   }
+  }
+ },
+ "links_with_what_the_model_missed": {
+  "sleep_hours": {
+   "runs": 32,
+   "rank_correlation": -0.3,
+   "interval_95": [
+    -0.61,
+    0.06
+   ]
+  },
+  "overnight_hrv": {
+   "runs": 34,
+   "rank_correlation": -0.07,
+   "interval_95": [
+    -0.4,
+    0.31
+   ]
+  },
+  "resting_hr": {
+   "runs": 30,
+   "rank_correlation": 0.18,
+   "interval_95": [
+    -0.2,
+    0.52
+   ]
+  },
+  "temperature_c": {
+   "runs": 32,
+   "rank_correlation": 0.06,
+   "interval_95": [
+    -0.31,
+    0.42
+   ]
+  },
+  "humidity_percent": {
+   "runs": 32,
+   "rank_correlation": 0.35,
+   "interval_95": [
+    -0.02,
+    0.64
+   ]
+  }
+ }
+}
