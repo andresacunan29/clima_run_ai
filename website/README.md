@@ -18,7 +18,7 @@ Open [http://localhost:8000](http://localhost:8000). A fresh copy starts in demo
 * Shows how the range changes with 0, 5, 10, or 25 past runs
 * Reads runs from an Apple Health `export.xml`, a Garmin or Strava CSV, or a simple CSV with `date`, `minutes`, `pace`, and `heart_rate`. Garmin, Strava, and Apple files were tested with made up examples
 * Guesses each past run from only the runs before it, so you can see how close it gets
-* Shows the best time of day to run. Pick a city for its live forecast, or see a typical day when the forecast is not available
+* Shows the weather for a city on the day and time you pick, and the best hours to run that day. It uses the live forecast for about two weeks ahead, and what that date is usually like after that
 
 Weather is only for choosing a time. It does not change the heart rate estimate, because it did not clearly improve predictions in testing.
 

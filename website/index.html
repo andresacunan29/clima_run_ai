@@ -62,7 +62,7 @@ svg text{font:600 14px Barlow,"Segoe UI",sans-serif}
 .hours i{display:block;width:100%;background:var(--bar);border-radius:3px 3px 0 0}
 .hours .best i{background:#5b93ee}.hours button:hover i{background:var(--mute)}
 .hours [aria-pressed=true] i{background:var(--orange)}.hours [aria-pressed=true]{color:var(--orange);font-weight:700}
-.combo{position:relative;flex:2 1 260px!important}.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--field);border:1px solid var(--mute);border-radius:8px;max-height:308px;overflow:auto;box-shadow:0 10px 28px #0e1b3640}
+.combo{position:relative;flex:1 1 100%!important}.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--field);border:1px solid var(--mute);border-radius:8px;max-height:308px;overflow:auto;box-shadow:0 10px 28px #0e1b3640}
 .combo li{padding:10px;min-height:44px;border-radius:5px;cursor:pointer}.combo li[aria-selected=true],.combo li:hover{background:var(--sky)}.combo li.no{cursor:default;color:var(--mute);background:none}
 .key2{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}.key2 span:before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c);margin-right:7px;vertical-align:-2px}
 .ticks{display:grid;grid-template-columns:repeat(4,1fr);margin-top:6px}
@@ -118,7 +118,7 @@ footer{background:var(--night);color:#fff;padding-block:28px}
 
 <section id="weather" class="light"><div class="in">
 <div class="head"><div><h2>When should you run?</h2><p id="wxSay" style="margin-top:12px"></p></div>
-<div><div class="pick"><div class="combo"><label for="q">City</label><input id="q" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a city"><ul id="opts" role="listbox" hidden></ul></div><div><label for="when" id="whenL">Month</label><select id="when"></select></div></div><p class="sm mute" id="wxMsg" style="margin-top:8px"></p></div></div>
+<div><div class="pick"><div class="combo"><label for="q">City</label><input id="q" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a city"><ul id="opts" role="listbox" hidden></ul></div><div><label for="when">Day</label><input type="date" id="when" required></div><div><label for="clock">Start time</label><select id="clock"></select></div></div><p class="sm mute" id="wxMsg" style="margin-top:8px"></p></div></div>
 <div class="hours" id="hours"></div><div class="ticks sm mute"><span>Midnight</span><span>6 am</span><span>Noon</span><span>6 pm</span></div>
 <div class="key2 sm"><span style="--c:#5b93ee">Best 3 hours</span><span style="--c:var(--orange)">Hour you picked</span></div>
 <p class="sm mute" style="margin-top:14px">This part is only for choosing a time. It does not change the heart rate numbers above, because weather did not clearly improve the predictions in testing. "Best" means closest to 50°F (10°C) with the least humid air, between 5 am and 9 pm.</p>
@@ -167,7 +167,6 @@ const clim=p=>p?.c||(p&&p.i>=0?(p.c=Array.from({length:12},(_,m)=>{const x=[...w
 const home=()=>clim(W0.get(S.city))?S.city:'Gainesville, Florida';
 const $=i=>document.getElementById(i),MI=1.609344,DAY=864e5;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const MONTHS='January February March April May June July August September October November December'.split(' ');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const noon=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d,12)/DAY};
 const today=()=>noon(iso(new Date()));
@@ -200,7 +199,7 @@ function shape(minutes){const A=M.anchors;let i=0;while(i<A.length-2&&minutes>A[
 
 /* ---------- state ---------- */
 const KEY='clima-run-v3';
-let S={pace:570,mins:50,cap:145,gap:30,seen:25,dist:'mi',temp:'F',place:null,city:'Gainesville, Florida',month:new Date().getMonth(),hour:7,runs:null},undo=null,all=false,live=null,liveDay=0;
+let S={pace:570,mins:50,cap:145,gap:30,seen:25,dist:'mi',temp:'F',place:null,city:'Gainesville, Florida',date:'',hour:7,runs:null},undo=null,all=false,live=null,asked=0;
 let R=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const us=()=>S.dist==='mi',gap=()=>us()?S.gap:S.gap*MI;
@@ -251,30 +250,38 @@ function curve(a,b,sh){
 
 /* ---------- weather ---------- */
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f’'`‘]/g,'').toLowerCase();
+const spot=()=>live?live.name:home(),nextYear=()=>iso(new Date(Date.now()+365*DAY));
+/* a typical day for any date: blend the two nearest months */
+function typical(c,date){const[,m,d]=date.split('-').map(Number),f=(d-15)/30,a=c[m-1],b=c[(m-1+(f<0?11:1))%12],w=Math.abs(f);return[0,1].map(k=>a[k].map((v,h)=>v+(b[k][h]-v)*w))}
 function wxData(){
- if(live)return{t:live.t.slice(liveDay*24,liveDay*24+24),d:live.d.slice(liveDay*24,liveDay*24+24),where:live.name,when:dayName(live.days[liveDay])};
- const c=clim(W0.get(home()));return{t:c[S.month][0],d:c[S.month][1],where:home(),when:`a typical ${MONTHS[S.month]} day`}}
+ const i=live?live.days.indexOf(S.date):-1;
+ if(i>=0)return{t:live.t.slice(i*24,i*24+24),d:live.d.slice(i*24,i*24+24),now:true};
+ const[t,d]=typical(clim(W0.get(spot())),S.date);return{t,d}}
 const dayName=s=>new Date(noon(s)*DAY).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
 function weather(){
  const w=wxData(),h=S.hour,lo=Math.min(...w.t),hi=Math.max(...w.t),bad=i=>Math.abs(w.t[i]-10)+Math.max(0,w.d[i]-13);
  let b=5;for(let i=5;i<=18;i++)if(bad(i)+bad(i+1)+bad(i+2)<bad(b)+bad(b+1)+bad(b+2))b=i;
  const d=w.d[h],feel=d>=21?'very humid, so sweat dries slowly':d>=16?'humid':'not humid';
- $('wxSay').innerHTML=`<b>Best time in ${esc(w.where)}: ${hourTxt(b)} to ${hourTxt(b+3)}</b>, on ${esc(w.when)}. At ${hourTxt(h)} it is ${deg(w.t[h])} and ${feel}.`;
+ $('wxSay').innerHTML=`<b>${esc(dayName(S.date))} at ${hourTxt(h)} in ${esc(spot())}: ${w.now?'':'usually '}${deg(w.t[h])} and ${feel}.</b> ${h>=b&&h<b+3?'That is one of the best times to run that day':'The best time to run that day is '+hourTxt(b)+' to '+hourTxt(b+3)}.`;
  $('hours').innerHTML=w.t.map((t,i)=>`<button class="${i>=b&&i<b+3?'best':''}" data-h="${i}" aria-pressed="${i===h}" aria-label="${hourTxt(i)}, ${deg(t)}"><span>${deg(t)}</span><i style="height:${18+(hi>lo?(t-lo)/(hi-lo):0)*66}%"></i></button>`).join('')}
-$('hours').onclick=e=>{const b=e.target.closest('button');if(b){S.hour=+b.dataset.h;save();weather();$('hours').children[S.hour].focus()}};
+$('hours').onclick=e=>{const b=e.target.closest('button');if(b){S.hour=+b.dataset.h;save();picker();weather();$('hours').children[S.hour].focus()}};
 function picker(){
- $('q').value=live?live.name:home();$('whenL').textContent=live?'Day':'Month';
- $('when').innerHTML=(live?live.days.map(dayName):MONTHS).map((m,i)=>`<option value="${i}">${esc(m)}</option>`).join('');$('when').value=live?liveDay:S.month;
- const km=W0.get(home()).km;
- $('wxMsg').textContent=live?'Live forecast from Open-Meteo.':'Typical day, from several recent years of weather station records'+(km?`, ${km} km away`:'')+'.'+' Pick a city from the list for its live forecast.'}
-$('when').onchange=e=>{if(live)liveDay=+e.target.value;else S.month=+e.target.value;save();weather()};
+ const known=clim(W0.get(spot())),first=live?live.days[0]:iso(new Date()),last=live&&!known?live.days.at(-1):nextYear();
+ if(!S.date||S.date<first)S.date=first;if(S.date>last)S.date=last;
+ $('q').value=spot();$('when').min=first;$('when').max=last;$('when').value=S.date;$('clock').value=S.hour;
+ const km=W0.get(spot())?.km;
+ $('wxMsg').textContent=live&&live.days.includes(S.date)?'Live forecast from Open-Meteo.':(live?`Forecasts only reach ${dayName(live.days.at(-1))}, so this is what that date is usually like`:'What that date is usually like, from recent years of weather station records')+(km?`, ${km} km away`:'')+'.'+(live?'':' Pick a city from the list for its live forecast.')}
+$('clock').innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}">${hourTxt(h)}</option>`).join('');
+$('clock').onchange=e=>{S.hour=+e.target.value;save();weather()};
+$('when').onchange=e=>{if(/^\d{4}-\d\d-\d\d$/.test(e.target.value))S.date=e.target.value;save();picker();weather()};
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;return r.json()};
 async function forecast(p){
- $('wxMsg').textContent='Getting the forecast…';
- try{const f=await get(`https://api.open-meteo.com/v1/forecast?latitude=${+p.lat}&longitude=${+p.lon}&hourly=temperature_2m,dew_point_2m&forecast_days=7&timezone=auto`),t=f.hourly.temperature_2m,d=f.hourly.dew_point_2m;
-  if(t.length<168||t.concat(d).some(v=>typeof v!=='number'))throw 0;
-  live={name:p.name,t,d,days:f.hourly.time.filter((_,i)=>i%24===0).map(s=>s.slice(0,10))};liveDay=0;S.place=p;save();picker();weather()}
- catch{live=null;S.place=null;if(clim(W0.get(p.name)))S.city=p.name;save();picker();weather();$('wxMsg').textContent=`The forecast service did not answer, so this shows a typical day in ${home()}. Pick the city again to retry.`}}
+ const me=++asked;$('wxMsg').textContent='Getting the forecast…';
+ try{const f=await get(`https://api.open-meteo.com/v1/forecast?latitude=${+p.lat}&longitude=${+p.lon}&hourly=temperature_2m,dew_point_2m&forecast_days=16&timezone=auto`),t=f.hourly.temperature_2m,d=f.hourly.dew_point_2m;
+  const days=f.hourly.time.filter((_,i)=>i%24===0).map(q=>q.slice(0,10)).filter((_,i)=>[...t.slice(i*24,i*24+24),...d.slice(i*24,i*24+24)].filter(v=>typeof v==='number').length===48);
+  if(me!==asked)return;if(!days.length||days[0]!==f.hourly.time[0].slice(0,10))throw 0;
+  live={name:p.name,t,d,days};S.place={name:p.name,lat:p.lat,lon:p.lon};save();picker();weather()}
+ catch{if(me!==asked)return;live=null;S.place=null;if(clim(W0.get(p.name)))S.city=p.name;save();picker();weather();$('wxMsg').textContent=`The forecast service did not answer, so this is what that date is usually like in ${home()}. Pick the city again to retry.`}}
 /* city search: a typed list, filled from the built-in cities and, on the website, from Open-Meteo */
 let found=[],on=-1,turn=0,wait;
 function list(msg){
@@ -392,10 +399,10 @@ function draw(){plan();weather();runs();check();$('undo').disabled=!hasUndo;save
 $('ctl').onsubmit=e=>e.preventDefault();
 for(const k of['pace','mins','cap'])$(k).oninput=e=>{S[k]=+e.target.value;draw()};
 function start(){let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(old?.units==='si'){old.dist='km';old.temp='C'}if(old&&typeof old==='object'){for(const k in S)if(k!=='runs'&&typeof old[k]===typeof S[k])S[k]=old[k];if(Array.isArray(old.runs)){const g=old.runs.filter(ok);S.runs=g}const q=old.place;if(q&&typeof q.name==='string'&&isFinite(q.lat)&&isFinite(q.lon))S.place={name:q.name,lat:+q.lat,lon:+q.lon}}
+ if(old?.units==='si'){old.dist='km';old.temp='C'}if(old&&typeof old==='object'){for(const k in S)if(k!=='runs'&&typeof old[k]===typeof S[k])S[k]=old[k];if(!/^\d{4}-\d\d-\d\d$/.test(S.date))S.date='';if(!(S.hour>=0&&S.hour<24))S.hour=7;if(Array.isArray(old.runs)){const g=old.runs.filter(ok);S.runs=g}const q=old.place;if(q&&typeof q.name==='string'&&isFinite(q.lat)&&isFinite(q.lon))S.place={name:q.name,lat:+q.lat,lon:+q.lon}}
  $('aDate').value=iso(new Date());$('demo').hidden=!M.demo;prep();picker();draw();
  window.addCities=()=>{const first=[...W0.keys()][0];for(const[name,lat,lon,i,km,alt]of window.CITIES.c)W0.set(name,{name,lat,lon,i,km,alt,c:name===first?W0.get(first).c:undefined});
-  cities=window.CITIES.c.map(c=>W0.get(c[0]));if(!live){picker();weather()}};
+  cities=window.CITIES.c.map(c=>W0.get(c[0]));if(!live){picker();weather()}if(!live&&!S.place)forecast(W0.get(home()))};
  if(window.CITIES)window.addCities();
  if(S.place)forecast(S.place);
  const ro=new ResizeObserver(()=>{plan();runs();check();$('undo').disabled=!hasUndo});ro.observe(document.body)}
