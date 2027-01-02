@@ -4,7 +4,9 @@
 
 Clima Run AI helps recreational runners plan a workout before they leave. Enter a location, start time, intended pace, and duration. The app can look up hourly weather and compare two paces, 30 seconds per mile apart, when both have enough similar workouts. New runners can get a suggested starting effort based on their experience and usual easy runs.
 
-The semester model is a Ridge regression trained on one FitRec runner to estimate heart rate drift after warmup. Its final historical test covered 93 eligible runs. The model's mean absolute error was **1.702 bpm**, compared with **1.736 bpm** for the training mean. Both pace options had enough history in **4 of 93** plans. Only the pace actually run had a measured outcome. The result supports comparing estimates when coverage exists, with no claim that switching pace will improve the outcome.
+The first version estimated heart rate drift, the change between the two halves of a run. It barely beat a simple average (**1.702 vs 1.736 bpm** error on 93 held-out runs) and could compare paces in only **4 of 93** plans.
+
+Version 2 keeps the same inputs and predicts average heart rate over the last 10 minutes of the run. On the same 93 runs the error is **3.51 bpm**, compared with **4.93 bpm** for the runner's recent average, and both paces have enough history in **81 of 93** plans. See [model_v2/README.md](model_v2/README.md) for how this was tested and what it does not show. Only the pace actually run has a measured outcome, so the slower pace is still an estimate.
 
 ## 2. Repository contents
 
@@ -12,8 +14,9 @@ The semester model is a Ridge regression trained on one FitRec runner to estimat
 | --- | --- |
 | [clima_run_demo/](clima_run_demo/) | Python server, browser UI, pace and support logic, forecast and race lookup, and Docker configuration |
 | [clima_run_demo/demo_model.json](clima_run_demo/demo_model.json) | Synthetic coefficients and sample workouts for an offline demo |
-| [clima_run_demo/evidence/final_test.json](clima_run_demo/evidence/final_test.json) | Aggregate final FitRec test metrics |
-| [playground_clean.ipynb](playground_clean.ipynb) | Notebook that evaluates and exports the original model with authorized data |
+| [model_v2/](model_v2/) | Version 2 features, evaluation, model export, tests, and aggregate results |
+| [clima_run_demo/evidence/final_test.json](clima_run_demo/evidence/final_test.json) | Final FitRec test metrics for the first version |
+| [playground_clean.ipynb](playground_clean.ipynb) | Notebook that evaluates the original model with authorized data |
 | [evidence/](evidence/) | Dataset preparation and experiment summaries |
 | [documentation/](documentation/) | Completed project document and original dataset access notes |
 | [videos/](videos/) | Narrated demo and reproduction notes |
@@ -43,11 +46,11 @@ docker compose up --build
 
 Open [http://localhost:7860](http://localhost:7860). Use one launcher at a time. After Ctrl+C, run `docker compose down` from the same folder.
 
-The default demo uses only the checked in synthetic fixture. The interface labels it and shows no FitRec validation score in that mode. To run the original fitted model, use authorized FitRec data and follow the [model export instructions](clima_run_demo/README.md#1-export-the-model-from-vs-code). The app loads a compatible local `clima_run_demo/runtime/model.json` when present. Keep this export local because it contains per workout support features. The root [requirements.txt](requirements.txt) covers the dataset access notebook. [requirements_first_model.txt](requirements_first_model.txt) pins the model experiment environment. Neither is required to serve the app.
+The default demo uses only the checked in synthetic fixture. The interface labels it and shows no FitRec validation score in that mode. To run the original fitted model, use authorized FitRec data and follow the [model export instructions](clima_run_demo/README.md#1-export-the-model). The app loads a compatible local `clima_run_demo/runtime/model.json` when present. Keep this export local because it contains per workout support features. The root [requirements.txt](requirements.txt) covers the dataset access notebook. [requirements_first_model.txt](requirements_first_model.txt) pins the model experiment environment. Neither is required to serve the app.
 
 ## 4. Video demonstration
 
-See the [narrated screencast and its commands](videos/README.md). It shows the app starting, a supported input, a comparison with insufficient history, the API and metrics, and a rejected request.
+See the [narrated screencast and its commands](videos/README.md). The recording shows the first version, which displayed drift instead of late heart rate. It shows the app starting, a supported input, a comparison with insufficient history, the API and metrics, and a rejected request.
 
 ## 5. Deployment strategy
 
@@ -80,7 +83,7 @@ Forecast requests are outside the planner counters and timings. Check the foreca
 
 * [Final Working Document, Sections 1 through 9](documentation/Clima_Run_AI_Milestones_5_and_6.docx) covers the proposal, architecture, risks, model selection, and operational evidence from the semester.
 * [Dataset access and use restrictions](documentation/dataset_access.md) explains how to obtain the authorized FitRec data.
-* [Original demo and model notes](clima_run_demo/README.md) explain the notebook export and the supported test cases.
+* [Original demo and model notes](clima_run_demo/README.md) explain the model export and the supported test cases.
 * [Deployment evidence notes](clima_run_demo/milestone_evidence.md) describe the system tests and monitoring evidence.
 
 The course report has a separate submission. The project document above is the working dossier.

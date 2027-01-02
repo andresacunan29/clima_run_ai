@@ -62,9 +62,9 @@ class Handler(BaseHTTPRequestHandler):
                 "outcomes": outcomes,
                 "total": total,
                 "mean_ms": 1000 * seconds / total if total else None,
-                "validation_runs": MODEL["validation_runs"],
-                "validation_mae": MODEL["validation_mae_bpm"],
-                "baseline_mae": MODEL["validation_baseline_mae_bpm"],
+                "test_runs": MODEL["test_runs"],
+                "test_mae": MODEL["test_mae_bpm"],
+                "baseline_mae": MODEL["test_recent_average_mae_bpm"],
             })
         if self.path == "/metrics":
             outcomes, buckets, count, seconds = metrics()
@@ -116,9 +116,9 @@ class Handler(BaseHTTPRequestHandler):
                 result = "starter"
             else:
                 sample = form.get("example")
-                names = ("duration", "temperature", "humidity", "altitude")
+                names = ("duration", "temperature", "humidity")
                 if sample in ("cool", "warm", "supported", "unsupported"):
-                    pace, *values = MODEL["examples"]["case_345"]["values"]
+                    pace, *values = MODEL["example"]
                     if sample in ("cool", "warm"):
                         rows = sorted(MODEL["support_rows"], key=lambda row: row[2])
                         fraction = 0.25 if sample == "cool" else 0.75
@@ -139,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
             body = {"message": (
                 "Check your pace (e.g. 9:50) and enter a positive planned duration."
                 if starter else
-                "Use pace in minutes:seconds (e.g. 9:50), a positive duration, numeric temperature and altitude, and humidity from 0 to 100%."
+                "Use pace in minutes:seconds (e.g. 9:50), a positive duration, numeric temperature, and humidity from 0 to 100%."
             )}
         except Exception:
             result, status = "error", 500
@@ -161,12 +161,12 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     path = ROOT / "runtime/model.json"
     using_demo = not path.exists()
-    MODEL_NAME = "synthetic_demo" if using_demo else "ridge_weather_v1"
+    MODEL_NAME = "synthetic_demo" if using_demo else "ridge_late_hr_v2"
     if using_demo:
         path = ROOT / "demo_model.json"
     MODEL = json.loads(path.read_text(encoding="utf-8"))
-    if MODEL["version"] != 1 or tuple(MODEL["features"]) != FEATURES or not MODEL["support_rows"]:
-        raise SystemExit("Export a compatible frozen model from the notebook.")
+    if MODEL["version"] != 2 or tuple(MODEL["features"]) != FEATURES or not MODEL["support_rows"]:
+        raise SystemExit("runtime/model.json is from an older version. Run the export command in README.md.")
     page = (ROOT / "index.html").read_text(encoding="utf-8")
     PAGE = page.replace("{{MODEL_NAME}}", MODEL_NAME).encode("utf-8")
     host = os.environ.get("HOST", "127.0.0.1")

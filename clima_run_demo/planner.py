@@ -2,8 +2,8 @@
 from math import isfinite
 
 FEATURES = ("pace_min_mile", "duration_minutes", "temperature_c", "humidity_percent")
-FIELDS = FEATURES + ("mean_altitude_m",)
-TOLERANCES = (0.5, 10, 3, 10, 100)
+PACE_TOLERANCE = 0.5
+DURATION_TOLERANCE = 15
 MIN_MATCHES = 10
 
 
@@ -31,13 +31,13 @@ def parse_pace(pace):
     return minutes + seconds / 60
 
 
-def plan_options(bundle, pace, duration, temperature, humidity, altitude):
+def plan_options(bundle, pace, duration, temperature, humidity):
     pace = parse_pace(pace)
-    if not all(map(isfinite, (duration, temperature, humidity, altitude))):
-        raise ValueError("Enter a number for duration, temperature, humidity and elevation.")
+    if not all(map(isfinite, (duration, temperature, humidity))):
+        raise ValueError("Enter a number for duration, temperature and humidity.")
     if duration <= 0 or not 0 <= humidity <= 100:
         raise ValueError("Duration must be positive and humidity must be between 0% and 100%.")
-    return compare(bundle, (pace, duration, temperature, humidity, altitude))
+    return compare(bundle, (pace, duration, temperature, humidity))
 
 
 def starter_plan(form):
@@ -97,23 +97,25 @@ def starter_plan(form):
 
 
 def compare(bundle, values):
-    pace, *fixed = values
+    """Estimate late run heart rate for two paces, or withhold both without enough history."""
+    pace, duration, temperature, humidity = values
+    rows = bundle["support_rows"]
+    temperatures = [row[2] for row in rows]
+    seen_temperature = min(temperatures) <= temperature <= max(temperatures)
     options = []
     for name, candidate in (("Planned pace", pace), ("30 sec/mi slower", pace + 0.5)):
-        proposed = (candidate, *fixed)
-        matches = sum(
-            all(abs(value - past) <= tolerance
-                for value, past, tolerance in zip(proposed, row, TOLERANCES, strict=True))
-            for row in bundle["support_rows"]
-        )
+        matches = sum(abs(candidate - row[0]) <= PACE_TOLERANCE + 1e-9
+                      and abs(duration - row[1]) <= DURATION_TOLERANCE + 1e-9 for row in rows)
+        proposed = dict(zip(FEATURES, (candidate, duration, temperature, humidity), strict=True))
         options.append({
             "option": name,
             "pace": pace_label(candidate),
             "matches": matches,
-            "drift": estimate(bundle, dict(zip(FIELDS, proposed, strict=True))),
+            "late_hr": estimate(bundle, proposed),
+            "margin": bundle["interval_80_bpm"],
         })
-    available = all(option["matches"] >= MIN_MATCHES for option in options)
+    available = seen_temperature and all(option["matches"] >= MIN_MATCHES for option in options)
     if not available:
         for option in options:
-            option["drift"] = None
+            option["late_hr"] = option["margin"] = None
     return ("compared" if available else "low_support"), options

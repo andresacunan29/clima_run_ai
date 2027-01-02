@@ -1,37 +1,21 @@
 # Clima Run AI
 
-Local deployment for Milestones 5 and 6. See the [repository README](../README.md#3-run-the-system) for a clean clone launch. The app starts with synthetic examples if the original model export is absent. The export and historical case results below apply to the original FitRec evaluation. The planner compares a runner's planned pace with one 30 seconds per mile slower. It displays estimated heart rate drift only when both options have at least ten similar historical runs.
+Local deployment for Milestones 5 and 6. See the [repository README](../README.md#3-run-the-system) for a clean clone launch. The app starts with synthetic examples if the original model export is absent. The planner compares a runner's planned pace with one 30 seconds per mile slower. It shows estimated heart rate for the last 10 minutes only when both options have at least ten past runs within 30 seconds per mile and 15 minutes, and the temperature is inside the range this runner has seen.
 
 For either mode, find a city or postal code and choose a start time in that location's time zone. In one hour sets the start one hour from now. The app shows start and finish weather for runs up to one hour and each intervening forecast hour for longer runs. The planner weights hourly temperature and humidity by the minutes spent in each hour. Use my current location asks permission and rounds coordinates to two decimal places before lookup. The query or coordinates and forecast date range go to Open-Meteo. Pace and experience stay in the local app. The example panel works offline and never fills the live form. Cooler and warmer examples use real training rows at the 25th and 75th temperature percentiles.
 
 New runner mode uses experience, goal, usual easy pace, and comfortable duration to suggest a starting effort. The usual pace is optional. Once the forecast loads, the runner can say whether those conditions are familiar. The weather provider offers hourly forecasts up to 16 days out. Plans beyond the forecast window can still get starter guidance based on duration and experience, with a date to check back. This flow gives qualitative effort guidance. It does not calculate a personal pace adjustment or assess heat safety.
 
-## 1. Export the model from VS Code
+## 1. Export the model
 
-Unzip this folder into the project so that `clima_run_demo/`, `playground_clean.ipynb`, and `data/` sit next to each other. Open the clean notebook. If the kernel was restarted, run its core analysis cells. Your last saved outputs showed 277 training runs and 93 validation runs.
+This step needs the private FitRec tables in `data/processed/expanded`. Without them the app runs with synthetic examples. From the project root:
 
-In one new cell at the bottom, paste and run:
-
-```python
-import runpy
-import sys
-
-demo_dir = project / "clima_run_demo"
-sys.path.insert(0, str(demo_dir))
-try:
-    runpy.run_path(
-        str(demo_dir / "export_from_notebook.py"),
-        run_name="__main__",
-        init_globals=dict(
-            fitted=fitted, train=train, valid=valid,
-            scores=scores, fitrec_path=fitrec_path,
-        ),
-    )
-finally:
-    sys.path.remove(str(demo_dir))
+```sh
+python3 -m pip install -r model_v2/requirements.txt
+python3 -m model_v2.export data/processed/expanded
 ```
 
-Expected message: “Exported the fitted Ridge model. All 93 validation predictions matched.” This copies parameters from the already fitted model in memory. The exported prediction formula is checked against the notebook for every validation row. The local model file also contains five numeric features per eligible training run for counting similar plans. Keep `runtime/model.json` local. The container mounts it at startup.
+Expected message: "Saved .../clima_run_demo/runtime/model.json." If you have a model file from the first version, this replaces it. Keep `runtime/model.json` local because it contains numbers for each past run. The container mounts it at startup.
 
 ## 2. Launch
 
@@ -61,7 +45,7 @@ Start with a fresh process if you want the counts in this table. Capture your ow
 
 | Action | Expected behavior |
 |:--|:--|
-| Open recorded workouts and click Case 345 | Case 345 displays 16 and 17 matches and a drift estimate for each pace. Compared increases by one. |
+| Open recorded workouts and click Recorded example | The example shows the similar run counts and a late heart rate estimate with a range for each pace. Compared increases by one. |
 | Click Simulated long run | A simulated duration outside the training history gives no pace comparison. Low coverage increases by one. |
 | Find Gainesville, Florida and click In one hour | Temperature, humidity and the forecast's local hour appear automatically. |
 | Choose a date three months away and submit a starter plan | The weather panel gives a date to check back. The starter result explains that the forecast is unavailable. |
@@ -74,15 +58,9 @@ The browser's System metrics section shows the same live request counters and av
 
 The offline metric is MAE in beats per minute. It measures average absolute prediction error on historical workouts. The live request counters and latency tell you how the service is behaving. They cannot measure prediction error without observed outcomes.
 
-## 4. Record the final evaluation
+## 4. Evaluation
 
-Once the model and decision rule are frozen, run from this folder:
-
-```sh
-python3 evaluate_final.py ../data/processed/expanded/candidates_with_weather_v1.csv
-```
-
-Use the same CSV as the notebook. This reads the saved chronological test allocation, excludes rows with pending review or missing matched weather under the existing rules, and records Ridge MAE, RMSE, baseline MAE and coverage of both pace options in `evidence/final_test.json`. The previous 93-run validation MAE was 1.727 bpm vs 1.831 bpm for the training mean. Report your new test values separately. Historical inputs used observed pace, duration and weather, and only the actual pace has a measured outcome. One pending test workout was visually inspected earlier and is excluded here.
+Results and commands for version 2 are in [model_v2/README.md](../model_v2/README.md). The first version's result stays in `evidence/final_test.json`, and its export and scoring scripts are in the Git history at commit `d6d32b3`.
 
 ## 5. Save evidence and prepare the demo
 

@@ -32,7 +32,7 @@ a{color:var(--green)}@media(max-width:750px){.layout,form,.weather-grid{grid-tem
 </style>
 </head>
 <body data-model="{{MODEL_NAME}}"><main>
-<header><h1>Clima Run AI</h1><p>Plan your next run around your usual effort and the weather you expect.</p><p class="demo-only"><strong>Synthetic demo</strong> · Sample workouts and drift values are for testing the interface. They do not describe a runner or a safe pace.</p></header>
+<header><h1>Clima Run AI</h1><p>Plan your next run around your usual effort and the weather you expect.</p><p class="demo-only"><strong>Synthetic demo</strong> · Sample workouts and heart rate values are for testing the interface. They do not describe a runner or a safe pace.</p></header>
 <nav class="buttons mode-picker" aria-label="Planning mode">
 <button type="button" data-mode="history" aria-pressed="true" aria-controls="history"><span class="fitrec-only">FitRec history demo</span><span class="demo-only">Pace comparison demo</span></button>
 <button type="button" data-mode="starter" class="secondary" aria-pressed="false" aria-controls="starter">New runner</button>
@@ -70,25 +70,24 @@ a{color:var(--green)}@media(max-width:750px){.layout,form,.weather-grid{grid-tem
 <form id="plan">
 <div class="field"><label for="field-pace">Planned pace (min/mi)</label><span class="tip"><button type="button" aria-label="Help with planned pace" aria-controls="help-pace" aria-expanded="false">ⓘ</button><span hidden id="help-pace" role="tooltip">Your target time for one mile on this run. You can type an exact pace or choose one from the list.</span></span><div class="pair"><input id="field-pace" aria-describedby="help-pace" name="pace" value="9:50" required><select data-pace="pace" aria-label="Pick planned pace"></select></div></div>
 
-<div class="field"><label for="field-altitude">Average route elevation (m)</label><span class="tip"><button type="button" aria-label="Help with average route elevation" aria-controls="help-altitude" aria-expanded="false">ⓘ</button><span hidden id="help-altitude" role="tooltip">Approximate height above sea level along the route. For example, enter 30 for a route around 30 meters above sea level.</span></span><input id="field-altitude" aria-describedby="help-altitude" name="altitude" type="number" step="any" value="30" required></div>
 <button>Compare paces</button>
 </form>
 </section>
 <section class="card"><h2>Pace comparison</h2>
 <p id="result" role="status">Enter a plan or load an example.</p>
 <p id="conditions"></p>
-<table id="comparison" hidden><thead><tr><th>Option</th><th>min/mi</th><th>Similar runs</th><th>Drift (bpm)</th></tr></thead><tbody id="rows"></tbody></table>
-<p>Drift is the predicted difference in average heart rate between the two halves after warmup. The comparison requires at least ten similar workouts per pace.</p>
-<p class="fitrec-only">Model trained on one FitRec runner. Historical validation used recorded conditions. The alternative pace has no observed outcome for the same run.</p>
+<table id="comparison" hidden><thead><tr><th>Option</th><th>min/mi</th><th>Similar runs</th><th>Late heart rate (bpm)</th></tr></thead><tbody id="rows"></tbody></table>
+<p>Late heart rate is the predicted average over the last 10 minutes. The range in parentheses is the usual error on past runs: about 8 in 10 landed inside it. The comparison needs at least ten past runs close in pace and duration for each option, and a temperature this runner has seen before.</p>
+<p class="fitrec-only">Model trained on one FitRec runner. Testing used recorded weather, not forecasts. The slower pace is an estimate from other runs, since nobody ran the same workout twice.</p>
 </section></div>
 <details class="card" id="examples" style="margin-top:16px"><summary><span class="fitrec-only">Explore recorded workouts and a low coverage example</span><span class="demo-only">Explore offline examples</span></summary>
 <div class="buttons">
-<button class="secondary" data-example="supported"><span class="fitrec-only">Case 345</span><span class="demo-only">Sample run</span></button>
+<button class="secondary" data-example="supported"><span class="fitrec-only">Recorded example</span><span class="demo-only">Sample run</span></button>
 <button class="secondary" data-example="cool">Cooler example</button>
 <button class="secondary" data-example="warm">Warmer example</button>
 <button class="secondary" data-example="unsupported">Simulated long run</button>
 </div><p role="status" id="sample-result"></p><p id="sample-conditions"></p>
-<table id="sample-comparison" hidden><thead><tr><th>Example pace</th><th>min/mi</th><th>Similar runs</th><th>Drift (bpm)</th></tr></thead><tbody id="sample-rows"></tbody></table></details>
+<table id="sample-comparison" hidden><thead><tr><th>Example pace</th><th>min/mi</th><th>Similar runs</th><th>Late heart rate (bpm)</th></tr></thead><tbody id="sample-rows"></tbody></table></details>
 <div class="layout" id="starter" hidden>
 <section class="card">
 <h2>Plan without workout history</h2>
@@ -340,8 +339,8 @@ async function refresh() {
       item.append(number,label);
       return item;
     }));
-    byId('offline').textContent = s.model === 'synthetic_demo' ? 'Synthetic demo · Live service metrics shown above.' : 'FitRec model validation · ' + s.validation_runs + ' runs · MAE ' +
-      s.validation_mae.toFixed(3) + ' bpm · Training mean baseline ' + s.baseline_mae.toFixed(3) + ' bpm';
+    byId('offline').textContent = s.model === 'synthetic_demo' ? 'Synthetic demo · Live service metrics shown above.' : 'FitRec held-out test · ' + s.test_runs + ' runs · MAE ' +
+      s.test_mae.toFixed(2) + ' bpm · Recent average baseline ' + s.baseline_mae.toFixed(2) + ' bpm';
   } catch { byId('offline').textContent = 'Metrics unavailable. Check the app connection.'; }
 }
 async function run(payload) {
@@ -357,17 +356,17 @@ async function run(payload) {
     const data = await response.json();
     if (!current()) return;
     if (!response.ok) { panel('result').textContent = data.message; return; }
-    panel('result').textContent = data.result === 'compared' ? 'Both paces have enough similar examples.' :
-      'Too few similar runs to compare these paces.';
+    panel('result').textContent = data.result === 'compared' ? 'Both paces have enough similar runs.' :
+      'Not enough similar history to compare these paces.';
     const c = data.context;
     const examples = data.model === 'synthetic_demo' ?
       {supported:'Synthetic sample run', unsupported:'Simulated long run', cool:'Cooler sample run', warm:'Warmer sample run'} :
-      {supported:'Historical case 345', unsupported:'Simulated long run', cool:'Cooler recorded training run', warm:'Warmer recorded training run'};
+      {supported:'Recorded example', unsupported:'Simulated long run', cool:'Cooler recorded training run', warm:'Warmer recorded training run'};
     panel('conditions').textContent = [sample ? examples[payload.example] : payload.place,
-      c.duration.toFixed(1)+' min',c.temperature.toFixed(1)+' °C',c.humidity.toFixed(1)+'% humidity',c.altitude.toFixed(1)+' m'].join(' · ');
+      c.duration.toFixed(1)+' min',c.temperature.toFixed(1)+' °C',c.humidity.toFixed(1)+'% humidity'].join(' · ');
     panel('rows').replaceChildren(...data.options.map(o => {
       const row = document.createElement('tr');
-      [o.option,o.pace,o.matches,o.drift === null ? '—' : (o.drift > 0 ? '+' : '') + o.drift.toFixed(2)].forEach(value => {
+      [o.option,o.pace,o.matches,o.late_hr === null ? '—' : o.late_hr.toFixed(0) + ' (' + (o.late_hr - o.margin).toFixed(0) + ' to ' + (o.late_hr + o.margin).toFixed(0) + ')'].forEach(value => {
         row.insertCell().textContent = value;
       });
       return row;
